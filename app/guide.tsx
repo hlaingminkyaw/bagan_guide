@@ -214,6 +214,7 @@ export default function Guide() {
     {selected.history_mm ? <section lang="my" className="place-summary">
       <p className="font-semibold">{[selected.era_mm,selected.patron_mm].filter(Boolean).join(' · ')}</p>
       <p>{selected.history_mm}</p>
+      {'folklore_mm' in selected && selected.folklore_mm && <div className="folklore-box"><b>ဒေသခံ ပါးစပ်ရာဇဝင်</b><p>{selected.folklore_mm}</p></div>}
       {selected.history_review && <p className="text-xs text-amber-800">သမိုင်းအချက်အလက် ထပ်စစ်ရန်</p>}
       {selected.history_sources.some(url => !url.includes('raw.githubusercontent.com')) && <details className="source-details"><summary>ကိုးကားချက်များ</summary>{selected.history_sources.filter(url => !url.includes('raw.githubusercontent.com')).map((url,i)=><a key={url} className="underline mr-2" href={url} target="_blank" rel="noreferrer">ရင်းမြစ် {i+1} ↗</a>)}</details>}
     </section> : selected.category==='temple' && <p lang="my">သမိုင်းအချက်အလက် စစ်ဆေးဆဲ</p>}

@@ -11,6 +11,9 @@ body{font-family:'Noto Sans Myanmar','Myanmar Text','Plus Jakarta Sans',Arial,sa
 .secondary-name{font-size:12px;color:#899891}
 .place-summary{font-size:13px;line-height:1.9}
 .place-summary p{margin:7px 0}
+.folklore-box{margin:12px 0;padding:12px 14px;background:#f4ecdb;border-left:3px solid #b0603e;border-radius:6px;font-size:12.5px;line-height:1.9;color:#3f3425}
+.folklore-box b{display:block;font-size:12px;color:#8e4527;margin-bottom:4px}
+.folklore-box p{margin:0}
 .source-details{border-top:1px solid #e3ded3;margin-top:12px;padding-top:9px;font-size:11px;color:#61726b}
 .source-details summary{cursor:pointer}
 .source-details a{display:inline-block;margin:8px 8px 0 0}
