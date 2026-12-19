@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 
 const CACHE_PREFIX = 'bagan-guide-';
-const EXPECTED_CACHE = 'bagan-guide-v7';
+const EXPECTED_CACHE = 'bagan-guide-v8';
 
 async function checkCacheReady() {
   if (!('caches' in window)) return false;

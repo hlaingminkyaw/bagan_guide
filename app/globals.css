@@ -104,9 +104,20 @@ body{font-family:'Noto Sans Myanmar','Myanmar Text','Plus Jakarta Sans',Arial,sa
 .map-wrap-offline .map-filter{position:static;margin:0 12px;max-width:calc(100% - 24px)}
 .map-wrap-offline .location-control{position:static;margin:0 12px;pointer-events:auto}
 .map-wrap-offline .map-empty{position:static;margin:0 12px;max-width:none}
-.map-wrap-offline .offline-map{min-height:0;flex:1;justify-content:flex-start;padding:8px 18px 18px;gap:6px}
-.map-wrap-offline .offline-map p{margin:0}
 .map-wrap-offline .map-caption{position:static;max-width:none;width:100%;padding:9px 14px}
+.offline-map-shell{display:flex;flex-direction:column;gap:8px;margin:0 12px}
+.offline-map-stage{position:relative;border:1px solid #c9c3b3;border-radius:10px;overflow:hidden;background:#ebe6d8;height:360px}
+.offline-svg{display:block;width:100%;height:100%;touch-action:none;user-select:none}
+.offline-compass{position:absolute;top:10px;right:10px;background:#fffdf8e8;color:#18352d;border:1px solid #d5cfc1;border-radius:6px;padding:3px 7px;font:600 11px 'DM Mono',monospace;pointer-events:none}
+.offline-zoom-controls{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;border:1px solid #c9c3b3;border-radius:8px;overflow:hidden;background:#fffdf8;box-shadow:0 2px 10px #18352d22}
+.offline-zoom-controls button{border:0;border-bottom:1px solid #e4ded1;background:#fffdf8;color:#18352d;width:38px;height:38px;font-size:17px;line-height:1;display:grid;place-items:center}
+.offline-zoom-controls button:last-child{border-bottom:0;font-size:15px}
+.offline-map-info{background:#fffdf8;border:1px solid #dad3c4;border-radius:8px;padding:12px 14px;display:grid;gap:6px;color:#18352d}
+.offline-return-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
+.offline-return-row strong{font-size:13px}
+.offline-return-pill{background:#dce8db;color:#18352d;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:600}
+.offline-route-line{margin:0;font-size:12px;line-height:1.8;color:#4a5d55}
+.offline-map-info small{font-size:11px;color:#61726b}
 button,select,input,summary{touch-action:manipulation}
 footer{padding-bottom:calc(23px + env(safe-area-inset-bottom, 0px))}
 @media(max-width:600px){
