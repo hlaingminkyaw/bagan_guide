@@ -73,7 +73,14 @@
       "history_mm": "ဥဇနာမင်း၏ မိဖုရားအမည်ကို အစွဲပြုထားသော တစ်ထပ်ဂူဘုရားဖြစ်သည်။ မြင့်မားသော မုခ်ခုံးများမှ အလင်းဝင်ပုံကို သတိပြုကြည့်ပါ။",
       "history_sources": [
         "https://baganpaper.com/thambula-temple/"
-      ]
+      ],
+      "photo": {
+        "src": "/thambula_temple.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Bagan-Thambula-02-gje.jpg",
+        "author": "Gerd Eichmann",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     },
     {
       "id": "bagan_nan_myint_tower",
@@ -90,7 +97,14 @@
       "repo_id": "12201e21-d868-4885-860c-3a262f6266b3",
       "lat": 21.1718637188311,
       "lng": 94.9024336563664,
-      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json"
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "photo": {
+        "src": "/bagan_nan_myint_tower.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Bagan_as_Seen_from_the_Viewing_Tower.jpg",
+        "author": "Irma Eva Brot",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
     },
     {
       "id": "pyathada",
@@ -252,7 +266,14 @@
       "repo_id": "aed3e456-5f2b-449c-b9b7-45cdc67f7ae6",
       "lat": 21.1738210846377,
       "lng": 94.8630783437063,
-      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json"
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "photo": {
+        "src": "/bagan_golden_palace.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Bagan_Golden_Palace_Southern_Hall.jpg",
+        "author": "EmeraldRange",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
     },
     {
       "id": "thatbyinnyu",
@@ -336,7 +357,14 @@
       "history_mm": "နရပတိစည်သူမင်းလက်ထက် စတင်တည်ပြီး ထီးလိုမင်းလိုမင်းလက်ထက်တွင် ပြီးစီးခဲ့သော အထပ်မြင့်ဂူဘုရား ဖြစ်သည်။",
       "history_sources": [
         "https://en.wikipedia.org/wiki/Gawdawpalin_Temple"
-      ]
+      ],
+      "photo": {
+        "src": "/gawdawpalin_temple.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Gawdawpalin_Temple_Bagan_Myanmar.jpg",
+        "author": "Jialiang Gao (peace-on-earth.org)",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
     },
     {
       "id": "archeological_museum",
@@ -353,7 +381,14 @@
       "repo_id": "f4895e50-b0be-42e5-93e8-1070cce9320b",
       "lat": 21.1681804700036,
       "lng": 94.8561389119297,
-      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json"
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "photo": {
+        "src": "/archeological_museum.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Bagan_Archaeological_Museum_2.jpg",
+        "author": "Christophe95",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     },
     {
       "id": "mahabodi_temple",
@@ -586,7 +621,14 @@
       "history_mm": "စိမ်းညက်ညီအစ်မဟု တွဲခေါ်သည့် အဆောက်အအုံနှစ်ခုတွင် ညီမသည် စေတီဖြစ်ပြီး အစ်မသည် ဂူဘုရားဖြစ်သည်။",
       "history_sources": [
         "https://mdn.gov.mm/index.php/en/temples-and-stupas-bagan-successive-eras"
-      ]
+      ],
+      "photo": {
+        "src": "/seinnyet_nyima_pagoda.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Seinnyet_Nyima_Pagoda.jpg",
+        "author": "Christophe95",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     },
     {
       "id": "lawkananda",
@@ -610,7 +652,14 @@
       "history_sources": [
         "https://en.wikipedia.org/wiki/Lawkananda_Pagoda",
         "https://mdn.gov.mm/index.php/en/temples-and-stupas-bagan-successive-eras"
-      ]
+      ],
+      "photo": {
+        "src": "/lawkananda.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Lawkananda-Bagan-Myanmar-01-gje.jpg",
+        "author": "Gerd Eichmann",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
     },
     {
       "id": "dhammayangyi",
@@ -707,7 +756,14 @@
       "history_sources": [
         "https://www.moi.gov.mm/moi%3Aeng/article/316"
       ],
-      "history_review": false
+      "history_review": false,
+      "photo": {
+        "src": "/tu_ywin_taung_pagoda.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Tuywindaung_Pagoda.JPG",
+        "author": "Phyo WP",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     },
     {
       "id": "a_lo_taw_pyi_pagoda",
@@ -729,7 +785,14 @@
       "history_sources": [
         "https://www.mdn.gov.mm/en/four-buddha-images-alodawpyae-pagoda-calm-visitors-hearts"
       ],
-      "history_review": false
+      "history_review": false,
+      "photo": {
+        "src": "/a_lo_taw_pyi_pagoda.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Alodawpyi_Pagoda.jpg",
+        "author": "Christophe95",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     },
     {
       "id": "shwe_gu_gyi_nan_oo_pagoda_",
@@ -783,7 +846,14 @@
       "history_sources": [
         "https://seaarts.sac.or.th/artwork/697?lang=en",
         "https://mdn.gov.mm/index.php/en/temples-and-stupas-bagan-successive-eras"
-      ]
+      ],
+      "photo": {
+        "src": "/ah_pel_ya_dana_pagoda.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Abeyadana_0129.jpg",
+        "author": "Michael Gunther",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     },
     {
       "id": "na_gar_yone_pagoda",
@@ -829,7 +899,14 @@
       "history_mm": "ထီးလိုမင်းလိုမင်းလက်ထက် အမတ်မိသားစု၏ ကုသိုလ်ဖြစ်ပြီး အလှူမှတ်တမ်းကို ကျောက်စာရေးထိုးထားခဲ့သည်။",
       "history_sources": [
         "https://baganpaper.com/lemyethna-temple/"
-      ]
+      ],
+      "photo": {
+        "src": "/lay_myat_nar_pagoda.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Leimyethna_Temple_-_2014.02_-_panoramio.jpg",
+        "author": "rheins",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0"
+      }
     },
     {
       "id": "thit_sar_watti_pagoda",
@@ -851,7 +928,14 @@
       "history_sources": [
         "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json"
       ],
-      "history_review": true
+      "history_review": true,
+      "photo": {
+        "src": "/thit_sar_watti_pagoda.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Thitsarwadi_03.jpg",
+        "author": "Christophe95",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     },
     {
       "id": "myouk_gu_ni_pagoda",
@@ -873,7 +957,14 @@
       "history_sources": [
         "https://www.dztraveler.com/bagan-pagodas/"
       ],
-      "history_review": true
+      "history_review": true,
+      "photo": {
+        "src": "/myouk_gu_ni_pagoda.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:02f-Myauk_Guni_Temple_(NgnL)-10306.jpg",
+        "author": "No(0)GoodNamesLeft",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     },
     {
       "id": "amyat_taw_pyay_pagoda",
@@ -941,7 +1032,14 @@
       "history_mm": "ဂူဘုရားသုံးဆူကို ကျဉ်းမြောင်းသည့် လမ်းကြားများဖြင့် ဆက်ထားသည်။ အတွင်းပိုင်း နံရံပန်းချီများလည်း ထင်ရှားသည်။",
       "history_sources": [
         "https://en.wikipedia.org/wiki/Payathonzu_Temple"
-      ]
+      ],
+      "photo": {
+        "src": "/paya_thone_su.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Bagan-Payathonzu-02-gje.jpg",
+        "author": "Gerd Eichmann",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     },
     {
       "id": "shinbin_tha_lyaung_temple",
@@ -964,7 +1062,14 @@
       "history_mm": "ရွှေဆံတော်စေတီ၏ အနောက်ဘက်ရှိ အလျားရှည်ပြီး အနိမ့်ပိုင်းကျသော အုတ်အဆောက်အအုံတွင် လျောင်းတော်မူရုပ်ပွားတော် ရှိသည်။",
       "history_sources": [
         "https://baganpaper.com/shinbinthalyaung/"
-      ]
+      ],
+      "photo": {
+        "src": "/shinbin_tha_lyaung_temple.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Shinbinthalyaung.jpg",
+        "author": "Christophe95",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     },
     {
       "id": "nathlaung_kyaung_temple",
@@ -1017,7 +1122,14 @@
       "history_mm": "ပုဂံခေတ် ဂူဘုရားဗိသုကာ ပြောင်းလဲလာပုံကို လေ့လာရာတွင် စူဠာမဏိ၊ သဗ္ဗညုတို့နှင့်အတူ ဖော်ပြလေ့ရှိသည်။",
       "history_sources": [
         "https://mdn.gov.mm/index.php/en/temples-and-stupas-bagan-successive-eras"
-      ]
+      ],
+      "photo": {
+        "src": "/law_ka_htate_pan_pagoda.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Bagan%2C_Loka_hteik_pan%2C_outside%2C_Photo_Joachim_K._Bautze_(1996).jpg",
+        "author": "Joachim K. Bautze (1996)",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0"
+      }
     },
     {
       "id": "nannpaya",
@@ -1069,7 +1181,14 @@
       "history_sources": [
         "https://baganpaper.com/soemingyi-monastery/"
       ],
-      "history_review": false
+      "history_review": false,
+      "photo": {
+        "src": "/soe_min_gyi_temple.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:02f-Soe_Min_Gyi_Oak_Kyaung_(NgnL)-09989.jpg",
+        "author": "No(0)GoodNamesLeft",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     },
     {
       "id": "winihto_pagoda",
@@ -1092,7 +1211,14 @@
       "history_mm": "ဝိနည်းဓိုလ်ဘုရားစု၏ နံရံဆေးရေးလက်ရာများတွင် အနုစိတ် အလှဆင်ပုံများကို တွေ့ရသည်။",
       "history_sources": [
         "https://baganpaper.com/winido-temple/"
-      ]
+      ],
+      "photo": {
+        "src": "/winihto_pagoda.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Winido_Temple%2C_Bagan.jpg",
+        "author": "Ninjastrikers",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     },
     {
       "id": "tha_kya_muni_pagoda",
@@ -1137,7 +1263,14 @@
       "history_mm": "စဉ့်အုတ်ဖြင့် တည်ထားသော စေတီဖြစ်သည်။ သရေခေတ္တရာရှိ ဘောဘောကြီးစေတီနှင့် ပုံသဏ္ဌာန် ဆင်တူသည်။",
       "history_sources": [
         "https://mdn.gov.mm/index.php/en/temples-and-stupas-bagan-successive-eras"
-      ]
+      ],
+      "photo": {
+        "src": "/nga_kywe_nadaung.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Bagan-Ngakywenadaung-04-gje.jpg",
+        "author": "Gerd Eichmann",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     },
     {
       "id": "shin_izza_gawna_pagoda",
@@ -1198,7 +1331,14 @@
       "history_sources": [
         "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json"
       ],
-      "history_review": true
+      "history_review": true,
+      "photo": {
+        "src": "/mee_malaung_temple.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Mimalaung_Kyaung.jpg",
+        "author": "Christophe95",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     },
     {
       "id": "taung_gu_ni_pagoda",
@@ -1220,7 +1360,14 @@
       "history_sources": [
         "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json"
       ],
-      "history_review": true
+      "history_review": true,
+      "photo": {
+        "src": "/taung_gu_ni_pagoda.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:South_Guni_Temple%2C_Bagan.jpg",
+        "author": "Ninjastrikers",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     },
     {
       "id": "min_old_chanthar_temple",
@@ -1354,7 +1501,14 @@
       "verified": false,
       "lat": 21.1629007,
       "lng": 94.8801819,
-      "source": "https://www.openstreetmap.org/node/5052421621"
+      "source": "https://www.openstreetmap.org/node/5052421621",
+      "photo": {
+        "src": "/sunset_hill.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Bagan_Sunset.jpg",
+        "author": "Gordon Johnstone",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
     },
     {
       "id": "shwe_phyu",
