@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import 'leaflet/dist/leaflet.css';
-import { MapContainer, TileLayer, Circle, CircleMarker, Polyline, Tooltip, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Circle, CircleMarker, Polyline, Tooltip, ZoomControl, useMap } from 'react-leaflet';
 
 type Point = { id: string; name_en: string; name_mm?: string; lat: number; lng: number; category: string };
 type UserLocation = { lat: number; lng: number; accuracy: number };
@@ -32,7 +32,8 @@ function FitCategory({filter,places}: {filter:string;places:Point[]}) {
 export default function BaganMap({ places, route, selected, onSelect, origin, hotel, roundTrip, userLocation, focusTarget, filter }: { hotel: {id:string; name:string}; roundTrip:boolean; places: Point[]; route: Point[]; selected?: string; onSelect: (id: string) => void; origin: [number, number]; userLocation?: UserLocation; focusTarget?: FocusTarget; filter: string }) {
   const line = route.length ? [origin, ...route.map(p => [p.lat, p.lng] as [number, number])] : [];
   if (roundTrip) line.push(origin);
-  return <MapContainer bounds={line} boundsOptions={{padding:[45,70],maxZoom:14}} scrollWheelZoom className="map-canvas" aria-label="Bagan map">
+  return <MapContainer bounds={line} boundsOptions={{padding:[45,70],maxZoom:14}} scrollWheelZoom zoomControl={false} className="map-canvas" aria-label="Bagan map">
+    <ZoomControl position="bottomright" />
     <FollowLocation location={userLocation} enabled={!focusTarget} />
     <FocusPlace target={focusTarget} />
     <FitCategory filter={filter} places={places} />

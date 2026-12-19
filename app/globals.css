@@ -98,6 +98,9 @@ body{font-family:'Noto Sans Myanmar','Myanmar Text','Plus Jakarta Sans',Arial,sa
 .category-dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #fff;flex:none}
 .map-empty{position:absolute;z-index:3;top:112px;left:12px;right:12px;max-width:280px;padding:10px 12px;border-radius:8px;background:#fffdf8;color:#53645e;box-shadow:0 2px 12px #18352d22;font-size:12px}
 .map-wrap{scroll-margin-top:12px}
+.map-caption{max-width:calc(100% - 56px)}
+button,select,input,summary{touch-action:manipulation}
+footer{padding-bottom:calc(23px + env(safe-area-inset-bottom, 0px))}
 @media(max-width:600px){
   .app-header{display:block;padding:12px 16px}
   .app-header h1{font-size:18px}
@@ -106,23 +109,30 @@ body{font-family:'Noto Sans Myanmar','Myanmar Text','Plus Jakarta Sans',Arial,sa
   .place-search{padding:10px 16px;gap:8px}
   .nearby{padding:10px 16px}
   .place-search label{display:none}
-  .place-search input{font-size:13px}
+  .place-search input{font-size:16px;min-height:42px}
   .search-results{left:16px;right:16px}
+  .search-results button{min-height:44px}
   .controls>div:first-child{grid-column:1/-1}
-  .controls select{width:100%;min-width:0}
+  .controls select,.replacement-picker select,#temple{width:100%;min-width:0;font-size:16px;min-height:40px}
   .segmented{width:max-content;max-width:100%}
-  .segmented button{padding:8px 10px;white-space:nowrap}
+  .segmented button{padding:8px 12px;min-height:38px;white-space:nowrap}
   .ride-stat{padding-left:10px}
   .ride-stat b{font-size:16px}
   .content-grid{display:flex;flex-direction:column}
-  .map-wrap{order:1;min-height:340px}
-  .offline-map{min-height:340px}
-  .map-canvas{min-height:340px}
+  .map-wrap{order:1;min-height:360px}
+  .offline-map{min-height:360px}
+  .map-canvas{min-height:360px}
   .left-column{order:2;padding:20px 16px}
   .drawer{order:3;padding:20px 16px}
   .map-filter{max-width:calc(100% - 24px)}
-  .location-control{top:60px}
-  .map-filter button{font-size:11px;padding:6px 9px}
+  .location-control{top:64px}
+  .location-control button{min-height:38px}
+  .map-filter button{font-size:12px;padding:7px 11px;min-height:38px}
+  .nearby-list button{min-height:40px}
+  .favorite-button{min-height:40px;padding:8px 12px}
+  .day-switch button{min-height:40px;padding:8px 14px}
+  .itinerary-actions{gap:6px}
+  .itinerary-actions button{min-height:38px;padding:6px 10px;font-size:12px}
   .section-label{gap:10px}
   .section-label small{font-size:9px;text-align:right}
   .route-card{padding:14px 0}
