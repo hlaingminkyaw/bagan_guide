@@ -1,0 +1,1762 @@
+{
+  "meta": {
+    "title": "Bagan Field Guide",
+    "data_version": "2026-12-18",
+    "coordinate_source": "bagan-trip + © OpenStreetMap contributors, ODbL • 2026-06-01",
+    "notes": "All access, fees and road conditions are variable. Never treat this dataset as authority permission.",
+    "review_queue": [
+      {
+        "id": "ccaa696b-bb92-40f2-90fb-6b618ce74310",
+        "name": "Mt. Popa",
+        "reason": "outside local routes"
+      },
+      {
+        "id": "132ca7b2-817b-4c61-be6f-b30803cd472f",
+        "name": "Tant Kyi Taung Pagoda",
+        "reason": "outside local routes"
+      },
+      {
+        "id": "db8db126-d41d-45e7-a90f-a229f9eb9ec5",
+        "name": "Thar Su Pan Pagoda",
+        "reason": "zero GPS"
+      },
+      {
+        "id": "6294c200-5d3a-4196-9a1f-4753e8a98383",
+        "name": "WetKyi In GuByauk Gyi Temple",
+        "reason": "zero GPS"
+      },
+      {
+        "id": "2313037d-bd5a-4d0e-b6a0-b7d00ffc6d52",
+        "name": "Shin ThaLyaung Pagoda",
+        "reason": "possible duplicate of Shinbin Tha Lyaung"
+      }
+    ],
+    "route_source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/travelroutes.json",
+    "default_hotel_id": "bagan_sense"
+  },
+  "places": [
+    {
+      "id": "bagan_sense",
+      "name_en": "Bagan Sense Hotel",
+      "name_mm": "",
+      "zone": "nyaung_u",
+      "category": "hotel",
+      "climb_allowed": false,
+      "history_short": "Our base on Anawrahta Road, Nyaung Oo, Bagan.",
+      "best_time": "Check with reception",
+      "entry_fee_note": "Confirm pickup at the hotel entrance.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.1761038,
+      "lng": 94.9165113,
+      "source": "https://www.openstreetmap.org/node/6931759880",
+      "website": "https://www.bagansensehotel.com"
+    },
+    {
+      "id": "thambula_temple",
+      "name_en": "Thambula Temple",
+      "name_mm": "သမ္ဗူလဘုရား",
+      "zone": "minnanthu",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "cb5018e4-74f1-435a-8a5e-1bb71800cb13",
+      "lat": 21.163226506414,
+      "lng": 94.9041834820711,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "၁၂၅၅",
+      "patron_mm": "သမ္ဗူလမိဖုရား",
+      "history_mm": "ဥဇနာမင်း၏ မိဖုရားအမည်ကို အစွဲပြုထားသော တစ်ထပ်ဂူဘုရားဖြစ်သည်။ မြင့်မားသော မုခ်ခုံးများမှ အလင်းဝင်ပုံကို သတိပြုကြည့်ပါ။",
+      "history_sources": [
+        "https://baganpaper.com/thambula-temple/"
+      ]
+    },
+    {
+      "id": "bagan_nan_myint_tower",
+      "name_en": "Bagan Nan Myint Tower",
+      "name_mm": "ပုဂံနန်းမြင့်မျှော်စင်",
+      "zone": "minnanthu",
+      "category": "viewpoint",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "12201e21-d868-4885-860c-3a262f6266b3",
+      "lat": 21.1718637188311,
+      "lng": 94.9024336563664,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json"
+    },
+    {
+      "id": "pyathada",
+      "name_en": "Pyathada Temple",
+      "name_mm": "ပြဿဒ်ကြီးဘုရား",
+      "zone": "minnanthu",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "A late-12th- or early-13th-century brick temple with a broad exterior profile on the eastern plain.",
+      "best_time": "Late afternoon",
+      "entry_fee_note": "Do not assume terrace or roof access; follow barriers.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.1588782163671,
+      "lng": 94.8891462157444,
+      "repo_id": "7b7c5865-70d5-472d-a15a-e7c8853fe77b",
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "၁၂ ရာစုဟု ဖော်ပြ",
+      "patron_mm": null,
+      "history_mm": "ဂူနှစ်ထပ် ဆင့်ထားသော အုတ်ဗိသုကာလက်ရာဖြစ်သည်။ အပြင်ဘက်မှ အောက်ထပ်နှင့် အပေါ်ထပ် အချိုးအစားကို နှိုင်းယှဉ်ကြည့်နိုင်သည်။",
+      "history_sources": [
+        "https://baganpaper.com/pyathatgyi-temple/"
+      ]
+    },
+    {
+      "id": "sulamani",
+      "name_en": "Sulamani Temple",
+      "name_mm": "စူဠာမဏိစေတီ",
+      "zone": "minnanthu",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "A refined brick-and-stucco temple commissioned by Narapatisithu in 1183, with important mural traditions.",
+      "best_time": "Morning",
+      "entry_fee_note": "Remove footwear before sacred areas; confirm open sections on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.1649132,
+      "lng": 94.8813279,
+      "repo_id": "9ec6c42d-67b7-4bf4-9df3-0552963365aa",
+      "source": "https://www.openstreetmap.org/way/161797456",
+      "era_mm": "၁၁၈၃",
+      "patron_mm": "နရပတိစည်သူမင်း",
+      "history_mm": "မင်းနန်သူအနီးရှိ ဂူဘုရားဖြစ်သည်။ သဗ္ဗညုနှင့် ဆင်တူသော ပုံစံရှိပြီး အတွင်းနံရံဆေးရေးပန်းချီများ ထင်ရှားသည်။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Sulamani_Temple"
+      ],
+      "photo": {
+        "src": "/sulamani.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Bagan,_Myanmar,_Sulamani_Temple_2.jpg",
+        "author": "Vyacheslav Argenberg",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    },
+    {
+      "id": "dhammayazika",
+      "name_en": "Dhammayazika Pagoda",
+      "name_mm": "ဓမ္မရာဇိကစေတီ",
+      "zone": "minnanthu",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "A late-12th-century pagoda of Narapatisithu with a distinctive pentagonal plan.",
+      "best_time": "Late afternoon",
+      "entry_fee_note": "Respect any restricted terraces.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.145612630854,
+      "lng": 94.883390119188,
+      "repo_id": "94ad6dd8-7dfa-45d5-a0ac-55c42f89d9f2",
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "၁၁၉၆",
+      "patron_mm": "နရပတိစည်သူမင်း",
+      "history_mm": "ငါးထောင့်ပုံ အခြေခုံက ထူးခြားသည်။ ပစ္စယာသုံးဆင့်တွင် ဇာတ်တော်များကို မြေထည်ချပ်များဖြင့် သရုပ်ဖော်ထားသည်။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Dhammayazika_Pagoda",
+        "https://mdn.gov.mm/index.php/en/temples-and-stupas-bagan-successive-eras"
+      ],
+      "photo": {
+        "src": "/dhammayazika.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Dhamma-Yazaka.JPG",
+        "author": "Hybernator",
+        "license": "Public domain",
+        "license_url": "https://commons.wikimedia.org/wiki/File:Dhamma-Yazaka.JPG"
+      }
+    },
+    {
+      "id": "ananda",
+      "name_en": "Ananda Temple",
+      "name_mm": "အာနန္ဒာဘုရား",
+      "zone": "old_bagan",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Completed in 1105 under King Kyansittha; a cruciform temple known for its four standing Buddhas.",
+      "best_time": "Early morning",
+      "entry_fee_note": "Ask locally about current archaeological-zone requirements.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.1708311,
+      "lng": 94.8676868,
+      "repo_id": "e6fc8f16-991b-4b80-9a07-0c648dd198b9",
+      "source": "https://www.openstreetmap.org/way/220214181",
+      "era_mm": "၁၀၉၀–၁၁၀၅ ခန့်",
+      "patron_mm": "ကျန်စစ်သားမင်း",
+      "history_mm": "ကြက်ခြေခတ်ပုံ အဆောက်အအုံ၏ အရပ်လေးမျက်နှာတွင် ရပ်တော်မူဘုရားကြီး တစ်ဆူစီ ရှိသည်။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Ananda_Temple",
+        "https://www.orientalarchitecture.com/sid/513/myanmar/bagan/ananda-pahto-temple"
+      ],
+      "photo": {
+        "src": "/ananda.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Ananda_Temple_at_Bagan.jpg",
+        "author": "Civilgyi",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    },
+    {
+      "id": "shwesandaw",
+      "name_en": "Shwesandaw Pagoda",
+      "name_mm": "ရွှေဆံတော်ဘုရား",
+      "zone": "old_bagan",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "A terraced 11th-century stupa traditionally attributed to Anawrahta.",
+      "best_time": "Morning",
+      "entry_fee_note": "Temple climbing has been banned; use designated viewpoints only.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.1641639266817,
+      "lng": 94.8661667747142,
+      "repo_id": "ef1b92f1-48a8-4cfa-9133-ea5ce20daeac",
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "၁၀၅၇",
+      "patron_mm": "အနော်ရထာမင်း",
+      "history_mm": "ပစ္စယာငါးဆင့်ပေါ်တွင် စေတီတော် တည်ထားသည်။ မြေပြင်မှ ပစ္စယာအဆင့်ဆင့် ကျဉ်းသွားပုံကို ကြည့်နိုင်သည်။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Shwesandaw_Pagoda_(Bagan)"
+      ],
+      "photo": {
+        "src": "/shwesandaw.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Shwesandaw_Pagoda_Bagan_Myanmar.jpg",
+        "author": "Jasoneppink",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/"
+      }
+    },
+    {
+      "id": "bagan_golden_palace",
+      "name_en": "Bagan Golden Palace",
+      "name_mm": "ပုဂံရွှေနန်းတော်",
+      "zone": "old_bagan",
+      "category": "landmark",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "aed3e456-5f2b-449c-b9b7-45cdc67f7ae6",
+      "lat": 21.1738210846377,
+      "lng": 94.8630783437063,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json"
+    },
+    {
+      "id": "thatbyinnyu",
+      "name_en": "Thatbyinnyu Temple",
+      "name_mm": "သဗ္ဗညုဘုရား",
+      "zone": "old_bagan",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "A mid-12th-century, multi-storey temple associated with King Alaungsithu and among Bagan’s tallest monuments.",
+      "best_time": "Morning",
+      "entry_fee_note": "No climbing—follow barriers and staff directions.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.1691301113955,
+      "lng": 94.8630055262538,
+      "repo_id": "27aa55d0-4116-4fa1-bffc-99d09501f26e",
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "၁၁၅၀–၁၁၅၁ ခန့်",
+      "patron_mm": "အလောင်းစည်သူမင်း",
+      "history_mm": "ပုဂံခေတ် အထပ်မြင့် ဂူဘုရားတည်ဆောက်ပုံကို ပြသသော လက်ရာဖြစ်သည်။ အောက်ပိုင်းနှင့် အထက်ပိုင်း အဆင့်နှစ်ခု ခွဲထားပုံကို ကြည့်ပါ။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Thatbyinnyu_Temple"
+      ],
+      "photo": {
+        "src": "/thatbyinnyu.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Bagan_2019_12.jpg",
+        "author": "kallerna",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    },
+    {
+      "id": "bu_hpaya",
+      "name_en": "Bu Paya",
+      "name_mm": "ဗူးဘုရား",
+      "zone": "old_bagan",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "A small riverside stupa at Old Bagan; the present structure is a reconstruction after earthquake damage.",
+      "best_time": "Sunset",
+      "entry_fee_note": "River edge and access conditions vary seasonally.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.1765828977806,
+      "lng": 94.8579244532349,
+      "repo_id": "45f548f3-25ae-4715-b47a-feba44002c3d",
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "ပုဂံခေတ်ဦး",
+      "patron_mm": null,
+      "history_mm": "ဧရာဝတီမြစ်ကွေ့ရှိ ဘူးသီးပုံစေတီဖြစ်သည်။ မူလစေတီသည် ၁၉၇၅ ငလျင်ကြောင့် မြစ်ထဲပြိုကျခဲ့ပြီး နောက်ပိုင်း ပြန်လည်တည်ဆောက်ခဲ့သည်။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Bupaya_Pagoda",
+        "https://mdn.gov.mm/index.php/en/temples-and-stupas-bagan-successive-eras"
+      ],
+      "photo": {
+        "src": "/bu_hpaya.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Old_Bagan,_Myanmar,_Bupaya_Pagoda.jpg",
+        "author": "Vyacheslav Argenberg",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    },
+    {
+      "id": "gawdawpalin_temple",
+      "name_en": "Gawdawpalin Temple",
+      "name_mm": "ကန်တော့ပလ္လင်ဘုရား",
+      "zone": "old_bagan",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "c9fffd35-23f0-4fda-8242-580708082f0d",
+      "lat": 21.1702199759438,
+      "lng": 94.8564448937062,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "၁၂၀၃–၁၂၂၇",
+      "patron_mm": "နရပတိစည်သူမင်းနှင့် ထီးလိုမင်းလိုမင်း",
+      "history_mm": "နရပတိစည်သူမင်းလက်ထက် စတင်တည်ပြီး ထီးလိုမင်းလိုမင်းလက်ထက်တွင် ပြီးစီးခဲ့သော အထပ်မြင့်ဂူဘုရား ဖြစ်သည်။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Gawdawpalin_Temple"
+      ]
+    },
+    {
+      "id": "archeological_museum",
+      "name_en": "Archeological Museum",
+      "name_mm": "ပုဂံပြတိုက်",
+      "zone": "old_bagan",
+      "category": "landmark",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "f4895e50-b0be-42e5-93e8-1070cce9320b",
+      "lat": 21.1681804700036,
+      "lng": 94.8561389119297,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json"
+    },
+    {
+      "id": "mahabodi_temple",
+      "name_en": "Mahabodi Temple",
+      "name_mm": "မဟာဗောဓိဘုရား",
+      "zone": "old_bagan",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "1519387c-84d1-4e1b-9718-ebfc1ba8714a",
+      "lat": 21.1734230898589,
+      "lng": 94.8605225090523,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "၁၃ ရာစု",
+      "patron_mm": "ထီးလိုမင်းလိုမင်း",
+      "history_mm": "အိန္ဒိယနိုင်ငံ ဗုဒ္ဓဂယာရှိ မဟာဗောဓိစေတီကို ပုံစံယူထားသည်။ မျှော်စင်ပုံ အထက်ပိုင်းရှိ ဘုရားဆင်းတုတော်ငယ်များ ထူးခြားသည်။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Mahabodhi_Temple,_Bagan"
+      ],
+      "photo": {
+        "src": "/mahabodi_temple.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Bagan_121.jpg",
+        "author": "Go-Myanmar",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0/"
+      }
+    },
+    {
+      "id": "htilominlo",
+      "name_en": "Htilominlo Temple",
+      "name_mm": "ထီးလိုမင်းလိုဘုရား",
+      "zone": "nyaung_u",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Early 13th-century red-brick temple attributed to King Htilominlo, noted for its decorated façades.",
+      "best_time": "Morning",
+      "entry_fee_note": "Check current interior access.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.178765188891,
+      "lng": 94.879455995562,
+      "repo_id": "7f26d0fb-cb1b-472e-b786-df31495e5f25",
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "၁၃ ရာစုအစောပိုင်း",
+      "patron_mm": "ထီးလိုမင်းလိုမင်း",
+      "history_mm": "အနီရောင်အုတ်ဖြင့် တည်ထားပြီး အပြင်နံရံတွင် အနုစိတ် အင်္ဂတေပန်းတော့ လက်ရာများ တွေ့ရသည်။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Htilominlo_Temple"
+      ],
+      "photo": {
+        "src": "/htilominlo.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:20160801_-_Htilominlo_Temple,_Bagan,_Myanmar_-_6718.jpg",
+        "author": "Jakub Hałun",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    },
+    {
+      "id": "gubyaukgyi",
+      "name_en": "Gubyaukgyi Temple",
+      "name_mm": "ဂူပြောက်ကြီးဘုရား",
+      "zone": "myinkaba",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "An early-12th-century temple celebrated for mural paintings; often associated with Prince Yazakumar.",
+      "best_time": "Morning",
+      "entry_fee_note": "Do not use flash or touch mural surfaces.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.157364153824,
+      "lng": 94.8608268378884,
+      "repo_id": "eac6f3d0-a5c8-4674-9000-00669a1a5972",
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "၁၁၁၃",
+      "patron_mm": "ရာဇကုမာရ်မင်းသား",
+      "history_mm": "မြင်းကပါရွာရှိ ဂူပြောက်ကြီးဖြစ်သည်။ ဇာတ်တော်ပန်းချီများနှင့် မွန်စာအညွှန်းများကြောင့် ထင်ရှားသည်။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Gubyaukgyi_Temple_(Myinkaba)"
+      ],
+      "photo": {
+        "src": "/gubyaukgyi.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Gubyaukgyi-Bagan-Myanmar-02-gje.jpg",
+        "author": "Gerd Eichmann",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0/"
+      }
+    },
+    {
+      "id": "myazedi_pagoda",
+      "name_en": "Myazedi Pagoda",
+      "name_mm": "မြစေတီဘုရား",
+      "zone": "myinkaba",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "801a782b-5d7e-413d-8359-dae33dfde64a",
+      "lat": 21.1572489328565,
+      "lng": 94.8613693776444,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "ကျောက်စာရေးထိုးချိန် ၁၁၁၃",
+      "patron_mm": null,
+      "history_mm": "မြစေတီကျောက်စာတွင် ရာဇကုမာရ်မင်းသားနှင့် ကျန်စစ်သားမင်းအကြောင်းကို ပျူ၊ မွန်၊ မြန်မာ၊ ပါဠိ လေးဘာသာဖြင့် မှတ်တမ်းတင်ထားသည်။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Myazedi_inscription"
+      ],
+      "photo": {
+        "src": "/myazedi_pagoda.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Myazedi-Inscription-Mon.JPG",
+        "author": "Hybernator",
+        "license": "Public domain",
+        "license_url": "https://commons.wikimedia.org/wiki/File:Myazedi-Inscription-Mon.JPG"
+      }
+    },
+    {
+      "id": "manuha",
+      "name_en": "Manuha Temple",
+      "name_mm": "မနူဟာဘုရား",
+      "zone": "myinkaba",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "An 11th-century shrine linked to captive Mon king Manuha, with tightly enclosed Buddha images.",
+      "best_time": "Morning",
+      "entry_fee_note": "Remove shoes/socks where required.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.1533723416072,
+      "lng": 94.859303407225,
+      "repo_id": "1de9b8bc-1440-4e1d-868a-d3296264760c",
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "၁၀၆၇",
+      "patron_mm": "မနူဟာမင်း",
+      "history_mm": "မြင်းကပါရှိ ဂူဘုရားအတွင်း ထိုင်တော်မူသုံးဆူနှင့် လျောင်းတော်မူတစ်ဆူ ရှိသည်။ ဆင်းတုတော်ကြီးများနှင့် ဂူခန်းအရွယ်ကို နှိုင်းယှဉ်ကြည့်ပါ။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Manuha_Temple"
+      ],
+      "photo": {
+        "src": "/manuha.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Manuha_Paya.jpg",
+        "author": "Jasoneppink",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/"
+      }
+    },
+    {
+      "id": "shwezigon",
+      "name_en": "Shwezigon Pagoda",
+      "name_mm": "ရွှေစည်းခုံဘုရား",
+      "zone": "nyaung_u",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "A major gilded stupa begun by Anawrahta and completed by Kyansittha; a model for later Burmese stupas.",
+      "best_time": "Sunrise or dusk",
+      "entry_fee_note": "A living pilgrimage site; dress conservatively.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.1953183,
+      "lng": 94.8938869,
+      "repo_id": "1cbe5144-3ac0-4792-8dda-7bb279c423ac",
+      "source": "https://www.openstreetmap.org/way/268276067",
+      "era_mm": "၁၁ ရာစု",
+      "patron_mm": "အနော်ရထာမင်းနှင့် ကျန်စစ်သားမင်း",
+      "history_mm": "အနော်ရထာမင်း စတင်တည်ခဲ့ပြီး ကျန်စစ်သားမင်းလက်ထက်တွင် ပြီးစီးခဲ့သည်။ ရွှေရောင်စေတီလုံးပုံစံက နောက်ခေတ်စေတီများအတွက် စံနမူနာ ဖြစ်လာသည်။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Shwezigon_Pagoda"
+      ],
+      "photo": {
+        "src": "/shwezigon.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Shwezigon.jpg",
+        "author": "DIMMIS",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0/"
+      }
+    },
+    {
+      "id": "mingalarzedi_pagoda",
+      "name_en": "Mingalarzedi Pagoda",
+      "name_mm": "မင်္ဂလာစေတီဘုရား",
+      "zone": "old_bagan",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "6f484170-7a96-4b8f-abdf-025c85019706",
+      "lat": 21.1614818928627,
+      "lng": 94.8577261148803,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "၁၂၇၄ တွင် စတင်",
+      "patron_mm": "နရသီဟပတေ့မင်း",
+      "history_mm": "ပုဂံခေတ်နှောင်း စေတီဖြစ်ပြီး ဇာတ်တော်ပုံများပါသည့် စဉ့်ကွင်းများကြောင့် ထင်ရှားသည်။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Mingalazedi_Pagoda"
+      ],
+      "photo": {
+        "src": "/mingalarzedi_pagoda.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Mingalazedi-Bagan-Myanmar-02-gje.jpg",
+        "author": "Gerd Eichmann",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0/"
+      }
+    },
+    {
+      "id": "seinnyet_nyima_pagoda",
+      "name_en": "Seinnyet Nyima Pagoda",
+      "name_mm": "စိန်ညက်ညီမဘုရား",
+      "zone": "new_bagan",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "c02884d8-a6d7-4535-b5bb-ece49a24f070",
+      "lat": 21.1418386344165,
+      "lng": 94.8591977915992,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "ပုဂံခေတ်နှောင်း",
+      "patron_mm": null,
+      "history_mm": "စိန်ညက်ညီအစ်မဟု တွဲခေါ်သည့် အဆောက်အအုံနှစ်ခုတွင် ညီမသည် စေတီဖြစ်ပြီး အစ်မသည် ဂူဘုရားဖြစ်သည်။",
+      "history_sources": [
+        "https://mdn.gov.mm/index.php/en/temples-and-stupas-bagan-successive-eras"
+      ]
+    },
+    {
+      "id": "lawkananda",
+      "name_en": "Lawkananda Pagoda",
+      "name_mm": "လောကနန္ဒာဘုရား",
+      "zone": "new_bagan",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "A riverside pagoda traditionally associated with King Anawrahta and a useful southern Bagan landmark.",
+      "best_time": "Sunset",
+      "entry_fee_note": "Access by the river can be affected by conditions; remain in permitted areas.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.1275632485835,
+      "lng": 94.8504547685797,
+      "repo_id": "1ba87a6f-0dd4-431b-ac71-82a235bf794b",
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "၁၁ ရာစု",
+      "patron_mm": "အနော်ရထာမင်း",
+      "history_mm": "ဧရာဝတီကမ်းတွင် တည်ထားပြီး ဗုဒ္ဓစွယ်တော်ပွားကို ဌာပနာထားသည်ဟု မှတ်တမ်းများက ဖော်ပြသည်။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Lawkananda_Pagoda",
+        "https://mdn.gov.mm/index.php/en/temples-and-stupas-bagan-successive-eras"
+      ]
+    },
+    {
+      "id": "dhammayangyi",
+      "name_en": "Dhammayangyi Temple",
+      "name_mm": "ဓမ္မရံကြီးဘုရား",
+      "zone": "minnanthu",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Built under King Narathu (1167–1170); Bagan’s widest temple, famous for exceptionally tight brickwork.",
+      "best_time": "Late afternoon",
+      "entry_fee_note": "Access can change after conservation work.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.162158554926,
+      "lng": 94.8730691225425,
+      "repo_id": "1bdeb3c8-0488-4c9f-9904-d6c59ad7fc5f",
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "၁၂ ရာစု",
+      "patron_mm": "နရသူမင်း",
+      "history_mm": "ပုဂံ၏ အကြီးမားဆုံး ဂူဘုရားများအနက် တစ်ဆူဖြစ်သည်။ အာနန္ဒာနှင့် ဆင်တူသော အခြေပြပုံနှင့် ထုထည်ကြီးမားသည့် အုတ်နံရံများကို ကြည့်ပါ။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Dhammayangyi_Temple"
+      ],
+      "photo": {
+        "src": "/dhammayangyi.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Dhammayangyi_Temple_at_Bagan,Myanmar.jpg",
+        "author": "Justin Vidamo",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/"
+      }
+    },
+    {
+      "id": "hgnet_pyit_taung_temple",
+      "name_en": "Hgnet Pyit Taung Temple",
+      "name_mm": "ငှက်ပစ်တောင်ဘုရား",
+      "zone": "nyaung_u",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "3bb5dada-0590-437e-9424-e74d1aa76dd6",
+      "lat": 21.1921244133634,
+      "lng": 94.9122995446345,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "history_mm": "ငှက်ပစ်တောင်၏ မြောက်ဘက် ဥမင်တွင် မြေကြီးကို လက်ဖြင့်ထိသည့် ဘူမိဖဿမုဒြာဟန် ဆင်းတုတော် ရှိသည်။",
+      "history_sources": [
+        "https://baganpaper.com/hnetpyittaung/"
+      ],
+      "history_review": false
+    },
+    {
+      "id": "myin_kabar_temple",
+      "name_en": "Myin Kabar Temple",
+      "name_mm": "မြင်းကပါဘုရား",
+      "zone": "myinkaba",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "097d5820-c4ac-41e2-8775-7e904ced0107",
+      "lat": 21.1565034182464,
+      "lng": 94.8606463632218,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "ပုဂံခေတ်ဦး",
+      "patron_mm": null,
+      "history_mm": "မြင်းကပါ ဂူပြောက်ကြီး၏ တောင်ဘက်တွင် ရှိပြီး ပုဂံခေတ်ဦး လက်ရာများကို လေ့လာရာတွင် ထည့်သွင်းဖော်ပြထားသော ဘုရားဖြစ်သည်။",
+      "history_sources": [
+        "https://mdn.gov.mm/index.php/en/temples-and-stupas-bagan-successive-eras"
+      ]
+    },
+    {
+      "id": "tu_ywin_taung_pagoda",
+      "name_en": "Tu Ywin Taung Pagoda",
+      "name_mm": "တုရင်တောင်ဘုရား",
+      "zone": "minnanthu",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "8ba17eee-81ab-4a33-becc-81cd0ba868fd",
+      "lat": 21.1246883677379,
+      "lng": 94.94705964713,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "history_mm": "တုရင်တောင်သည် ပုဂံခေတ် သာသနာရေးသမိုင်းနှင့် ဆက်စပ်ပြီး တောင်ပေါ်ရှိ စေတီကို စွယ်တော်စေတီဟုလည်း ခေါ်ကြသည်။",
+      "history_sources": [
+        "https://www.moi.gov.mm/moi%3Aeng/article/316"
+      ],
+      "history_review": false
+    },
+    {
+      "id": "a_lo_taw_pyi_pagoda",
+      "name_en": "A Lo Taw Pyi Pagoda",
+      "name_mm": "အလိုတော်ပြည့်ဘုရား",
+      "zone": "nyaung_u",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "cc7ebc36-1863-4c9f-b84a-bf4b689ce346",
+      "lat": 21.1770922362345,
+      "lng": 94.8826404280484,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "history_mm": "ညောင်ဦးမှ ပုဂံသို့ သွားရာ အနော်ရထာလမ်းမြောက်ဘက်ရှိ ဂူဘုရားဖြစ်သည်။ ဆင်းတုတော်လေးဆူနှင့် နံရံပန်းချီများ ထင်ရှားသည်။",
+      "history_sources": [
+        "https://www.mdn.gov.mm/en/four-buddha-images-alodawpyae-pagoda-calm-visitors-hearts"
+      ],
+      "history_review": false
+    },
+    {
+      "id": "shwe_gu_gyi_nan_oo_pagoda_",
+      "name_en": "Shwe Gu Gyi (Nan Oo Pagoda)",
+      "name_mm": "ရွှေဂူကြီးဘုရား",
+      "zone": "old_bagan",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "1c635acd-f90f-4059-8f4c-f625c693b8ff",
+      "lat": 21.1711790589402,
+      "lng": 94.862687560287,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "၁၂ ရာစု",
+      "patron_mm": "အလောင်းစည်သူမင်း",
+      "history_mm": "နန်းတော်ရာအနီးရှိ ဂူဘုရားဖြစ်သည်။ ဘုရားတည်ဆောက်မှုအကြောင်း ကျောက်စာမှတ်တမ်း ကျန်ရှိသည်။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Shwegugyi_Temple"
+      ],
+      "photo": {
+        "src": "/shwe_gu_gyi_nan_oo_pagoda_.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:White_Temple_(8404485009).jpg",
+        "author": "Michael Coghlan",
+        "license": "CC BY-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      }
+    },
+    {
+      "id": "ah_pel_ya_dana_pagoda",
+      "name_en": "Ah Pel Ya Dana Pagoda",
+      "name_mm": "အပယ်ရတနာဘုရား",
+      "zone": "myinkaba",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "eb579360-ae96-4a45-9104-d57a78cc90c4",
+      "lat": 21.1491468445172,
+      "lng": 94.8577401207361,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "ပုဂံခေတ်ဦး",
+      "patron_mm": null,
+      "history_mm": "နံရံပန်းချီများတွင် မဟာယာနဗုဒ္ဓဘာသာဆိုင်ရာ ဘောဓိသတ္တပုံများနှင့် ပါလခေတ် ပန်းချီဟန်ကို လေ့လာနိုင်သည်။",
+      "history_sources": [
+        "https://seaarts.sac.or.th/artwork/697?lang=en",
+        "https://mdn.gov.mm/index.php/en/temples-and-stupas-bagan-successive-eras"
+      ]
+    },
+    {
+      "id": "na_gar_yone_pagoda",
+      "name_en": "Na Gar Yone Pagoda",
+      "name_mm": "နဂါးရုံဘုရား",
+      "zone": "myinkaba",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "8b180ad2-95dc-4a51-8e02-443f692f2948",
+      "lat": 21.148024679289,
+      "lng": 94.8592383845156,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "ကျန်စစ်သားမင်းလက်ထက်",
+      "patron_mm": "ကျန်စစ်သားမင်း",
+      "history_mm": "အပယ်ရတနာဘုရား၏ တောင်ဘက်တွင် ရှိသည်။ အဓိကဆင်းတုတော်ကို နဂါးကြီးက ပါးပျဉ်းမိုးထားပုံ ထူးခြားသည်။",
+      "history_sources": [
+        "https://www.lonelyplanet.com/points-of-interest/nagayon/1368678"
+      ]
+    },
+    {
+      "id": "lay_myat_nar_pagoda",
+      "name_en": "Lay Myat Nar Pagoda",
+      "name_mm": "လေးမျက်နှာဂူဘုရား",
+      "zone": "minnanthu",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "b2ddd7c1-c7a9-4cf3-92a8-96f38d5e4ad3",
+      "lat": 21.1602662076391,
+      "lng": 94.9017602719541,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "၁၂၂၃",
+      "patron_mm": "အမတ် အနန္တသူရနှင့် ဇနီး",
+      "history_mm": "ထီးလိုမင်းလိုမင်းလက်ထက် အမတ်မိသားစု၏ ကုသိုလ်ဖြစ်ပြီး အလှူမှတ်တမ်းကို ကျောက်စာရေးထိုးထားခဲ့သည်။",
+      "history_sources": [
+        "https://baganpaper.com/lemyethna-temple/"
+      ]
+    },
+    {
+      "id": "thit_sar_watti_pagoda",
+      "name_en": "Thit Sar Watti Pagoda",
+      "name_mm": "သစ္စာဝတီဘုရား",
+      "zone": "minnanthu",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "105d76e9-b5b9-4b67-b704-1521d949615e",
+      "lat": 21.1449354296032,
+      "lng": 94.8897112513785,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "history_mm": "ဓမ္မရာဇိကအနီးက လှိုဏ်သုံးဆင့်ပါ ဂူဘုရားဖြစ်သည်ဟု ဖော်ပြထားသည်။ ပန်းတော့လက်ရာနှင့် ဆေးရေးပန်းချီများက ထူးခြားချက်ဖြစ်သည်။",
+      "history_sources": [
+        "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json"
+      ],
+      "history_review": true
+    },
+    {
+      "id": "myouk_gu_ni_pagoda",
+      "name_en": "Myouk Gu Ni Pagoda",
+      "name_mm": "မြောက်ဂူနီဘုရား",
+      "zone": "minnanthu",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "ae09374d-670a-4f6a-829d-d5d756ad16a3",
+      "lat": 21.1597628065766,
+      "lng": 94.8712465820326,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "history_mm": "မြောက်ဂူနီကို ဖွားစောမိဖုရား လှူဒါန်းခဲ့သည်ဟု ဆိုကြသည်။ တည်နှစ်ကို ထပ်မံစစ်ဆေးရန် လိုသေးသည်။",
+      "history_sources": [
+        "https://www.dztraveler.com/bagan-pagodas/"
+      ],
+      "history_review": true
+    },
+    {
+      "id": "amyat_taw_pyay_pagoda",
+      "name_en": "Amyat Taw Pyay Pagoda",
+      "name_mm": "မျက်တော်ပြေဘုရား",
+      "zone": "old_bagan",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "e25fe3ab-5174-4511-b6f2-0a6ad6602b5c",
+      "lat": 21.1720147814039,
+      "lng": 94.8581072836292,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "history_mm": "ဒေသအဆိုအရ ရှင်အရဟံ၏ ပန်ကြားချက်ကြောင့် ကျန်စစ်သားမင်း အမျက်ပြေသွားသည့် အဖြစ်နှင့် ဘုရားအမည် ဆက်စပ်သည်။",
+      "history_sources": [
+        "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json"
+      ],
+      "history_review": true
+    },
+    {
+      "id": "ta_yoke_pyae_pagoda",
+      "name_en": "Ta Yoke Pyae Pagoda",
+      "name_mm": "တရုတ်ပြေးဘုရားကြီး",
+      "zone": "minnanthu",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "e3c12a18-99cf-4274-81b4-a2ebb1cb278b",
+      "lat": 21.1630022909756,
+      "lng": 94.9008772685806,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "ပုဂံခေတ်",
+      "patron_mm": null,
+      "history_mm": "မင်းနန်သူဘုရားအစုရှိ ဂူဘုရားကြီးဖြစ်သည်။ မျက်နှာစာမှ အင်္ဂတေရုပ်လုံးများကို သတိပြုကြည့်ပါ။",
+      "history_sources": [
+        "https://baganpaper.com/tayoke-pyae-paya/"
+      ]
+    },
+    {
+      "id": "paya_thone_su",
+      "name_en": "Paya Thone Su",
+      "name_mm": "ဘုရားသုံးဆူ",
+      "zone": "minnanthu",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "73e997f5-c2cc-40e6-917f-390a2a2e2106",
+      "lat": 21.1622104035855,
+      "lng": 94.9034314604614,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "၁၃ ရာစုနှောင်း",
+      "patron_mm": null,
+      "history_mm": "ဂူဘုရားသုံးဆူကို ကျဉ်းမြောင်းသည့် လမ်းကြားများဖြင့် ဆက်ထားသည်။ အတွင်းပိုင်း နံရံပန်းချီများလည်း ထင်ရှားသည်။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Payathonzu_Temple"
+      ]
+    },
+    {
+      "id": "shinbin_tha_lyaung_temple",
+      "name_en": "Shinbin Tha Lyaung Temple",
+      "name_mm": "ရှင်ပင်သာလျောင်း",
+      "zone": "old_bagan",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "9d109dd8-32f3-4722-a5df-a4e5990c3d18",
+      "lat": 21.1633931066663,
+      "lng": 94.8657679839267,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": null,
+      "patron_mm": null,
+      "history_mm": "ရွှေဆံတော်စေတီ၏ အနောက်ဘက်ရှိ အလျားရှည်ပြီး အနိမ့်ပိုင်းကျသော အုတ်အဆောက်အအုံတွင် လျောင်းတော်မူရုပ်ပွားတော် ရှိသည်။",
+      "history_sources": [
+        "https://baganpaper.com/shinbinthalyaung/"
+      ]
+    },
+    {
+      "id": "nathlaung_kyaung_temple",
+      "name_en": "Nathlaung Kyaung Temple",
+      "name_mm": "နတ်လှောင်ကျောင်း",
+      "zone": "old_bagan",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "21506319-2921-4286-894f-4b559587a5f3",
+      "lat": 21.168564896376,
+      "lng": 94.8617419032348,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "ပုဂံခေတ်",
+      "patron_mm": null,
+      "history_mm": "သဗ္ဗညုဘုရားအနောက်ဘက် မြို့ရိုးအတွင်းရှိ ဗိဿနိုးနတ်ကို ရည်စူးသည့် ဟိန္ဒူဘုရားကျောင်းဖြစ်သည်။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Nathlaung_Kyaung_Temple"
+      ],
+      "photo": {
+        "src": "/nathlaung_kyaung_temple.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Nathlaung_Kyaung_Hindu_Temple_in_Bagan_Myanmar_(Burma).jpg",
+        "author": "amanderson2",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/"
+      }
+    },
+    {
+      "id": "law_ka_htate_pan_pagoda",
+      "name_en": "Law Ka Htate Pan Pagoda",
+      "name_mm": "လောကထိပ်ပန်ဘုရား",
+      "zone": "old_bagan",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "3fdb90b4-df1f-433a-8def-fb49ae2d0092",
+      "lat": 21.1655133721215,
+      "lng": 94.8653541802156,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "၁၂ ရာစု",
+      "patron_mm": null,
+      "history_mm": "ပုဂံခေတ် ဂူဘုရားဗိသုကာ ပြောင်းလဲလာပုံကို လေ့လာရာတွင် စူဠာမဏိ၊ သဗ္ဗညုတို့နှင့်အတူ ဖော်ပြလေ့ရှိသည်။",
+      "history_sources": [
+        "https://mdn.gov.mm/index.php/en/temples-and-stupas-bagan-successive-eras"
+      ]
+    },
+    {
+      "id": "nannpaya",
+      "name_en": "Nan Paya",
+      "name_mm": "နန်းဘုရား",
+      "zone": "myinkaba",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "A small sandstone temple in Myinkaba with carved interior pillars, often linked in tradition to King Manuha.",
+      "best_time": "Morning",
+      "entry_fee_note": "Keep clear of fragile carved surfaces and follow local access instructions.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.1525629222581,
+      "lng": 94.8588241225423,
+      "repo_id": "2dbfca5f-074c-4073-a899-d6a05354504c",
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "ပုဂံခေတ်",
+      "patron_mm": null,
+      "history_mm": "မြင်းကပါရှိ မနူဟာဘုရားနှင့် ကပ်လျက်ရှိသည်။ အတွင်းတိုင်များပေါ်ရှိ ကျောက်ဆစ်ရုပ်ကြွများသည် ထင်ရှားသော လက်ရာများဖြစ်သည်။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Nanpaya_Temple"
+      ],
+      "photo": {
+        "src": "/nannpaya.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Nanpaya-Bagan-Myanmar-01-gje.jpg",
+        "author": "Gerd Eichmann",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0/"
+      }
+    },
+    {
+      "id": "soe_min_gyi_temple",
+      "name_en": "Soe Min Gyi Temple",
+      "name_mm": "စိုးမင်းကြီးကျောင်း",
+      "zone": "myinkaba",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "1a0c01cc-8701-4a2c-b0b6-5c193135a463",
+      "lat": 21.1463708587202,
+      "lng": 94.8573547637237,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "history_mm": "စိုးမင်းကြီး၏ အလှူဟု ဖော်ပြသော အုတ်ကျောင်းဖြစ်သည်။ ပုဂံခေတ် ဘုန်းတော်ကြီးကျောင်းများကို အုတ်ဖြင့် တည်ဆောက်ခဲ့ပုံ လေ့လာနိုင်သည်။",
+      "history_sources": [
+        "https://baganpaper.com/soemingyi-monastery/"
+      ],
+      "history_review": false
+    },
+    {
+      "id": "winihto_pagoda",
+      "name_en": "Winihto Pagoda",
+      "name_mm": "ဝိနည်းဓိုလ်ဘုရား",
+      "zone": "minnanthu",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "b9625d2b-7ad2-4102-afac-05d1d6a71ec1",
+      "lat": 21.1700499195363,
+      "lng": 94.9032516678063,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "ပုဂံခေတ်နှောင်း",
+      "patron_mm": null,
+      "history_mm": "ဝိနည်းဓိုလ်ဘုရားစု၏ နံရံဆေးရေးလက်ရာများတွင် အနုစိတ် အလှဆင်ပုံများကို တွေ့ရသည်။",
+      "history_sources": [
+        "https://baganpaper.com/winido-temple/"
+      ]
+    },
+    {
+      "id": "tha_kya_muni_pagoda",
+      "name_en": "Tha Kya Muni Pagoda",
+      "name_mm": "သကျမုနိဘုရား",
+      "zone": "nyaung_u",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "4b79f061-0230-408d-a23d-699175580ca4",
+      "lat": 21.2078846405157,
+      "lng": 94.9277769338092,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "history_mm": "ညောင်ဦး ကုန်းတော်ကြီးအနီးရှိ ၁၃ ရာစုခန့်က လက်ရာဟု ဆိုသည်။ ဗုဒ္ဓဝင်နှင့် ဇာတ်တော်ပုံများတွင် မှင်စာများ ပါရှိသည်ဟု မှတ်တမ်းတင်ထားသည်။",
+      "history_sources": [
+        "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json"
+      ],
+      "history_review": true
+    },
+    {
+      "id": "nga_kywe_nadaung",
+      "name_en": "Nga Kywe Nadaung",
+      "name_mm": "ငကျွဲနားတောင်း",
+      "zone": "old_bagan",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "8b465200-e0fd-4a08-a4b9-3f137a03b1d5",
+      "lat": 21.1689162910244,
+      "lng": 94.8612459691602,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "era_mm": "၁၁ ရာစုဟု ယူဆ",
+      "patron_mm": null,
+      "history_mm": "စဉ့်အုတ်ဖြင့် တည်ထားသော စေတီဖြစ်သည်။ သရေခေတ္တရာရှိ ဘောဘောကြီးစေတီနှင့် ပုံသဏ္ဌာန် ဆင်တူသည်။",
+      "history_sources": [
+        "https://mdn.gov.mm/index.php/en/temples-and-stupas-bagan-successive-eras"
+      ]
+    },
+    {
+      "id": "shin_izza_gawna_pagoda",
+      "name_en": "Shin Izza Gawna Pagoda",
+      "name_mm": "ရှင်အဇ္ဇဂေါဏဘုရား",
+      "zone": "minnanthu",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "de588ef5-4202-4e82-8d57-e06a94eeb862",
+      "lat": 21.1701753662593,
+      "lng": 94.9058898108852,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "history_mm": "ရှင်အဇ္ဇဂေါဏဘုရား၏ ပန်းတော့လက်ရာများကို ပုဂံအင်္ဂတေပန်းအလှဆင်မှုဆိုင်ရာ ဓာတ်ပုံမှတ်တမ်းတွင် လေ့လာနိုင်သည်။",
+      "history_sources": [
+        "https://www.baganmyanmar.net/stucco.htm"
+      ],
+      "history_review": false
+    },
+    {
+      "id": "phwar_saw_oak_temple",
+      "name_en": "Phwar Saw Oak Temple",
+      "name_mm": "ဖွားစောအုတ်ကျောင်း",
+      "zone": "minnanthu",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "774da518-68f4-488c-a66a-d5b8712bfb33",
+      "lat": 21.1457369734156,
+      "lng": 94.8910087974167,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json"
+    },
+    {
+      "id": "mee_malaung_temple",
+      "name_en": "Mee Malaung Temple",
+      "name_mm": "မီးမလောင်ကျောင်း",
+      "zone": "old_bagan",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "a5d65f26-519f-4d0a-a1fc-11af2a723674",
+      "lat": 21.1686055848473,
+      "lng": 94.8583834220245,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "history_mm": "အုတ်ခုံပေါ်က ပြဿာဒ်တွင် ဆင်းတုတော်ရှိသည်။ ပုဂံခေတ်နှင့် ကုန်းဘောင်ခေတ် လက်ရာနှစ်မျိုး တွေ့ရသည်ဟု ဖော်ပြထားသည်။",
+      "history_sources": [
+        "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json"
+      ],
+      "history_review": true
+    },
+    {
+      "id": "taung_gu_ni_pagoda",
+      "name_en": "Taung Gu Ni Pagoda",
+      "name_mm": "တောင်ဂူနီဘုရား",
+      "zone": "minnanthu",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "eab2b478-37e2-4689-8953-b25b5a8c26fc",
+      "lat": 21.1588948468093,
+      "lng": 94.8712240937059,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "history_mm": "နရပတိစည်သူမင်းလက်ထက် ၁၁၉၀ ပြည့်နှစ်တွင် အမတ်သင်္ခသူရ တည်ခဲ့သည်ဟု ဆိုသည်။",
+      "history_sources": [
+        "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json"
+      ],
+      "history_review": true
+    },
+    {
+      "id": "min_old_chanthar_temple",
+      "name_en": "Min Old Chanthar Temple",
+      "name_mm": "မင်းအိုချမ်းသာဘုရား",
+      "zone": "old_bagan",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "repo_id": "ad04fb69-1f12-4e4d-888c-0bea327926d5",
+      "lat": 21.1740423620774,
+      "lng": 94.8689818148698,
+      "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
+      "history_mm": "ကျန်စစ်သားမင်း ကျန်းမာသက်ရှည်စေရန် သီဟိုဠ်မှ ပေးပို့သည့် ဓာတ်တော်များ ဌာပနာခဲ့သည်ဟု ဒေသရာဇဝင်တွင် ဆိုကြသည်။",
+      "history_sources": [
+        "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json"
+      ],
+      "history_review": true
+    },
+    {
+      "id": "tharabar",
+      "name_en": "The Hotel @ Tharabar Gate",
+      "name_mm": "",
+      "zone": "old_bagan",
+      "category": "hotel",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.1736922,
+      "lng": 94.8654121,
+      "source": "https://www.openstreetmap.org/node/2443571292"
+    },
+    {
+      "id": "zfreeti",
+      "name_en": "Zfreeti Hotel",
+      "name_mm": "",
+      "zone": "nyaung_u",
+      "category": "hotel",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.1906012,
+      "lng": 94.8995504,
+      "source": "https://www.openstreetmap.org/node/3121609722"
+    },
+    {
+      "id": "thiripyitsaya",
+      "name_en": "Thiripyitsaya Sanctuary Resort",
+      "name_mm": "",
+      "zone": "old_bagan",
+      "category": "hotel",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.164487,
+      "lng": 94.8538109,
+      "source": "https://www.openstreetmap.org/node/3132751539"
+    },
+    {
+      "id": "heritage",
+      "name_en": "Heritage Bagan Hotel",
+      "name_mm": "",
+      "zone": "nyaung_u",
+      "category": "hotel",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.171586,
+      "lng": 94.9234107,
+      "source": "https://www.openstreetmap.org/node/6931792697"
+    },
+    {
+      "id": "the_moon",
+      "name_en": "The Moon Vegetarian Restaurant",
+      "name_mm": "",
+      "zone": "old_bagan",
+      "category": "restaurant",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.1733696,
+      "lng": 94.8674798,
+      "source": "https://www.openstreetmap.org/node/2241969643"
+    },
+    {
+      "id": "weather_spoon",
+      "name_en": "Weather Spoons",
+      "name_mm": "",
+      "zone": "nyaung_u",
+      "category": "restaurant",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.1937805,
+      "lng": 94.8991893,
+      "source": "https://www.openstreetmap.org/node/2241969716"
+    },
+    {
+      "id": "sunset_hill",
+      "name_en": "Sulamani Sunset hill",
+      "name_mm": "",
+      "zone": "minnanthu",
+      "category": "viewpoint",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.1629007,
+      "lng": 94.8801819,
+      "source": "https://www.openstreetmap.org/node/5052421621"
+    },
+    {
+      "id": "shwe_phyu",
+      "name_en": "Shwe Phyu Travel Agency & e-Bike Rental",
+      "name_mm": "",
+      "zone": "new_bagan",
+      "category": "ebike_hub",
+      "climb_allowed": false,
+      "history_short": "Check local access before visiting.",
+      "best_time": "Daylight",
+      "entry_fee_note": "Confirm any charges on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.1325562,
+      "lng": 94.8619504,
+      "source": "https://www.openstreetmap.org/node/5153546687"
+    }
+  ],
+  "hotels": [
+    {
+      "id": "bagan_sense",
+      "name": "Bagan Sense Hotel",
+      "zone": "nyaung_u",
+      "lat": 21.1761038,
+      "lng": 94.9165113
+    },
+    {
+      "id": "tharabar",
+      "name": "The Hotel @ Tharabar Gate",
+      "zone": "old_bagan",
+      "lat": 21.1736922,
+      "lng": 94.8654121
+    },
+    {
+      "id": "zfreeti",
+      "name": "Zfreeti Hotel",
+      "zone": "nyaung_u",
+      "lat": 21.1906012,
+      "lng": 94.8995504
+    },
+    {
+      "id": "thiripyitsaya",
+      "name": "Thiripyitsaya Sanctuary Resort",
+      "zone": "old_bagan",
+      "lat": 21.164487,
+      "lng": 94.8538109
+    },
+    {
+      "id": "heritage",
+      "name": "Heritage Bagan Hotel",
+      "zone": "nyaung_u",
+      "lat": 21.171586,
+      "lng": 94.9234107
+    }
+  ],
+  "ebike_routes": [
+    {
+      "id": "heritage_morning",
+      "title": "Heritage morning loop",
+      "period": "morning",
+      "from_hotel_id": "bagan_sense",
+      "est_duration_min": 245,
+      "est_distance_km": 13.6,
+      "battery_safe": false,
+      "terrain_note": "Mostly paved connectors; expect dust and short sandy shoulders.",
+      "stops": [
+        {
+          "place_id": "shwezigon",
+          "note": "Start early before heat."
+        },
+        {
+          "place_id": "htilominlo",
+          "note": "North-plain brickwork."
+        },
+        {
+          "place_id": "ananda",
+          "note": "Shoes off in sacred areas."
+        },
+        {
+          "place_id": "thatbyinnyu",
+          "note": "Exterior and permitted areas only."
+        },
+        {
+          "place_id": "shwesandaw",
+          "note": "Ground-level visit; no climbing."
+        }
+      ],
+      "distance_method": "straight_line_round_trip"
+    },
+    {
+      "id": "sunset_south",
+      "title": "Southern temples & sunset loop",
+      "period": "evening",
+      "from_hotel_id": "bagan_sense",
+      "est_duration_min": 185,
+      "est_distance_km": 18.2,
+      "battery_safe": false,
+      "terrain_note": "Easy-distance loop; return before dark and avoid unlit sandy tracks.",
+      "stops": [
+        {
+          "place_id": "dhammayangyi",
+          "note": "Wide temple, late-day light."
+        },
+        {
+          "place_id": "sulamani",
+          "note": "Check open entrance."
+        },
+        {
+          "place_id": "dhammayazika",
+          "note": "Allow time for the southward leg."
+        },
+        {
+          "place_id": "bu_hpaya",
+          "note": "Return via riverside around sunset."
+        }
+      ],
+      "distance_method": "straight_line_round_trip"
+    }
+  ],
+  "transport_rates": [
+    {
+      "mode": "ebike",
+      "unit": "rental period unconfirmed",
+      "price_mmk_approx": 25000,
+      "source_note": "Traveler estimate supplied 2026-12-18; starting price only. Confirm rental, battery condition, helmet and return time in person.",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "mode": "horse_cart",
+      "unit": "route and duration unconfirmed",
+      "price_mmk_approx": 30000,
+      "price_mmk_max_approx": 50000,
+      "source_note": "Traveler estimate supplied 2026-12-18; route and waiting time unspecified. Agree the total before boarding.",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "mode": "car",
+      "unit": "per route / negotiated",
+      "price_mmk_approx": null,
+      "source_note": "Field-note placeholder—confirm vehicle, fuel, pickup and waiting time before booking.",
+      "verified_date": null,
+      "verified": false
+    }
+  ],
+  "reference_routes": [
+    {
+      "id": "7C1DDEED-1B9E-4B54-8AE9-986BB44C42C1",
+      "title": "Museum & monuments",
+      "stops": [
+        {
+          "place_id": "lawkananda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "soe_min_gyi_temple",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "na_gar_yone_pagoda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "nannpaya",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "manuha",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "myin_kabar_temple",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "myazedi_pagoda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "gubyaukgyi",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "shinbin_tha_lyaung_temple",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "shwesandaw",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "thatbyinnyu",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "archeological_museum",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "gawdawpalin_temple",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "amyat_taw_pyay_pagoda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "mahabodi_temple",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "bu_hpaya",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "htilominlo",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "a_lo_taw_pyi_pagoda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "hgnet_pyit_taung_temple",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "winihto_pagoda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "paya_thone_su",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "lay_myat_nar_pagoda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "phwar_saw_oak_temple",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "lawkananda",
+          "note": "Reference stop"
+        }
+      ]
+    },
+    {
+      "id": "5381343D-1F64-4D39-849A-E889C554B5E6",
+      "title": "Palace & architecture",
+      "stops": [
+        {
+          "place_id": "seinnyet_nyima_pagoda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "myouk_gu_ni_pagoda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "dhammayangyi",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "sulamani",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "law_ka_htate_pan_pagoda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "mingalarzedi_pagoda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "mee_malaung_temple",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "nga_kywe_nadaung",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "nathlaung_kyaung_temple",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "shwe_gu_gyi_nan_oo_pagoda_",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "bagan_golden_palace",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "ananda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "min_old_chanthar_temple",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "shwezigon",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "shin_izza_gawna_pagoda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "ta_yoke_pyae_pagoda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "thit_sar_watti_pagoda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "dhammayazika",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "seinnyet_nyima_pagoda",
+          "note": "Reference stop"
+        }
+      ]
+    },
+    {
+      "id": "A2B3C4D5-E6F7-4G8H-9I0J-K1L2M3N4O5P6",
+      "title": "Early Bagan & river",
+      "stops": [
+        {
+          "place_id": "shwezigon",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "myazedi_pagoda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "manuha",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "nannpaya",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "na_gar_yone_pagoda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "ah_pel_ya_dana_pagoda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "bu_hpaya",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "thatbyinnyu",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "lawkananda",
+          "note": "Reference stop"
+        }
+      ]
+    },
+    {
+      "id": "F1E2D3C4-B5A6-4987-8765-43210FEDCBA9",
+      "title": "Eastern temples",
+      "stops": [
+        {
+          "place_id": "paya_thone_su",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "lay_myat_nar_pagoda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "sulamani",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "dhammayazika",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "thit_sar_watti_pagoda",
+          "note": "Reference stop"
+        },
+        {
+          "place_id": "pyathada",
+          "note": "Reference stop"
+        }
+      ]
+    }
+  ]
+}

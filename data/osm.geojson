@@ -1,0 +1,174 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "bagan-trip + © OpenStreetMap contributors, ODbL • 2026-06-01",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "source": "https://www.openstreetmap.org/way/161797456",
+        "name": "Su-la-ma-ni Pahto"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          94.8813279,
+          21.1649132
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source": "https://www.openstreetmap.org/way/220214181",
+        "name": "အာနန္ဒာဘုရား"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          94.8676868,
+          21.1708311
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source": "https://www.openstreetmap.org/way/268276067",
+        "name": "ရွှေစည်းခုံဘုရား"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          94.8938869,
+          21.1953183
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source": "https://www.openstreetmap.org/node/2443571292",
+        "name": "The Hotel @ Tharabar Gate"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          94.8654121,
+          21.1736922
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source": "https://www.openstreetmap.org/node/3121609722",
+        "name": "Zfreeti"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          94.8995504,
+          21.1906012
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source": "https://www.openstreetmap.org/node/3132751539",
+        "name": "Thiripyitsaya Sanctuary Resort"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          94.8538109,
+          21.164487
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source": "https://www.openstreetmap.org/node/6931792697",
+        "name": "Heritage Bagan Hotel"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          94.9234107,
+          21.171586
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source": "https://www.openstreetmap.org/node/2241969643",
+        "name": "The Moon Vegetarian Restaurant"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          94.8674798,
+          21.1733696
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source": "https://www.openstreetmap.org/node/2241969716",
+        "name": "Weather Spoons"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          94.8991893,
+          21.1937805
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source": "https://www.openstreetmap.org/node/5052421621",
+        "name": "Sulamani Sunset hill"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          94.8801819,
+          21.1629007
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source": "https://www.openstreetmap.org/node/5153546687",
+        "name": "Shwe Phyu Travel Agency & e-Bike Rental"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          94.8619504,
+          21.1325562
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Bagan Sense Hotel",
+        "source": "https://www.openstreetmap.org/node/6931759880"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          94.9165113,
+          21.1761038
+        ]
+      }
+    }
+  ]
+}
