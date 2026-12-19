@@ -18,6 +18,8 @@ body{font-family:'Noto Sans Myanmar','Myanmar Text','Plus Jakarta Sans',Arial,sa
 .app-header{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#18352d;color:#f8f2e8;padding:16px clamp(20px,4vw,48px)}
 .app-header h1{font:600 20px/1.5 'Noto Sans Myanmar','Myanmar Text',sans-serif;margin:0}
 .app-header span{font-size:12px;line-height:1.6;color:#d5e2d8}
+.warning-banner{background:#fdece6;color:#7f2314;border-bottom:1px solid #efc2b4;border-left:4px solid #c24124;padding:11px clamp(16px,4vw,48px);font-size:12px;line-height:1.8}
+.warning-banner strong{color:#9a2815}
 .offline-banner{background:#fff0cf;color:#5e4827;padding:10px clamp(20px,4vw,48px);font-size:12px;line-height:1.8}
 .install-status{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px clamp(20px,4vw,48px);background:#e7efe5;color:#315744;font-size:11px;line-height:1.7}
 .install-status details{max-width:460px;text-align:right}
@@ -136,6 +138,8 @@ body{font-family:'Noto Sans Myanmar','Myanmar Text','Plus Jakarta Sans',Arial,sa
 .fullscreen-selected-bar button{flex:none;border:0;border-radius:8px;background:#18352d;color:#fff;padding:10px 14px;font-size:12px;font-weight:600;min-height:40px}
 button,select,input,summary{touch-action:manipulation}
 footer{padding-bottom:calc(23px + env(safe-area-inset-bottom, 0px))}
+footer p{margin:0;line-height:1.7}
+footer .powered-by{margin-top:8px;font-size:11px;color:#f6f1e7;font-weight:600;letter-spacing:.03em}
 @media(max-width:600px){
   .app-header{display:block;padding:12px 16px}
   .app-header h1{font-size:18px}
