@@ -226,6 +226,13 @@ export default function Guide() {
     <Itinerary hotelName={hotel.name} visited={visited} onToggleVisited={toggleVisited} onSelect={id=>{setSelectedId(id);document.querySelector('.drawer')?.scrollIntoView({block:'start',behavior:'smooth'})}} />
     <section className="restaurant-directory"><h2>စားသောက်ဆိုင်များ</h2><p>နေရာအမည်များကို လမ်းညွှန်စာရင်းအဖြစ်သာ အသုံးပြုပါ။ ဖွင့်မဖွင့်၊ တည်နေရာနှင့် ဈေးနှုန်းကို မသွားမှီ စစ်ဆေးပါ။</p><div>{restaurantDirectory.map(item=><article key={item.name}><strong>{item.name}</strong><span>{item.area}</span><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.mapQuery)}`} target="_blank" rel="noreferrer">တည်နေရာကြည့်ရန် (Google Maps) ↗</a></article>)}</div></section>
     <section className="rates"><div><p className="eyebrow">ခန့်မှန်းနှုန်း</p><h2>သွားလာရေးအချက်အလက်</h2><p>အောက်ပါနှုန်းများမှာ ခန့်မှန်းချက်ဖြစ်ပြီး ဆိုင်တွင် ပြန်မေးရန်လိုပါသည်။</p></div><div className="rate-table">{data.transport_rates.map(r=><div key={r.mode}><b>{r.mode==='ebike'?'E-bike':r.mode==='horse_cart'?'မြင်းလှည်း':'ကား'}</b><span>{r.price_mmk_approx ? `${r.price_mmk_approx.toLocaleString()}${'price_mmk_max_approx' in r ? `–${r.price_mmk_max_approx?.toLocaleString()}` : ' မှစ'} ကျပ်` : 'ဈေးနှုန်း မသိရသေး'}</span><small>{r.verified ? `စစ်ဆေးပြီး ${r.verified_date}` : 'ခန့်မှန်းနှုန်း · ဆိုင်တွင်စစ်ဆေးပါ'}</small></div>)}</div></section>
-    <footer><p>ပုဂံခရီးလမ်းညွှန် · ဒေတာရက်စွဲ {data.meta.data_version} · ဝင်ခွင့်၊ လမ်းအခြေအနေနှင့် ဈေးနှုန်းကို ရောက်ရှိချိန်တွင် စစ်ဆေးပါ။</p><p className="powered-by">Powered by Hlaing Min Kyaw ( Winter Solider )</p></footer>
+    <footer>
+      <p>ပုဂံခရီးလမ်းညွှန် · ဒေတာရက်စွဲ {data.meta.data_version} · ဝင်ခွင့်၊ လမ်းအခြေအနေနှင့် ဈေးနှုန်းကို ရောက်ရှိချိန်တွင် စစ်ဆေးပါ။</p>
+      <p className="powered-by" lang="en">
+        <span>Powered by</span>{' '}
+        <strong>Hlaing Min Kyaw</strong>{' '}
+        <span className="powered-by-alias">( Winter Solider )</span>
+      </p>
+    </footer>
   </main>;
 }

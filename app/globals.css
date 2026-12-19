@@ -142,7 +142,54 @@ body{font-family:'Noto Sans Myanmar','Myanmar Text','Plus Jakarta Sans',Arial,sa
 button,select,input,summary{touch-action:manipulation}
 footer{padding-bottom:calc(23px + env(safe-area-inset-bottom, 0px))}
 footer p{margin:0;line-height:1.7}
-footer .powered-by{margin-top:8px;font-size:11px;color:#f6f1e7;font-weight:600;letter-spacing:.03em}
+footer .powered-by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 12px;
+  padding: 8px 14px;
+  border: 1px solid #b39560;
+  border-radius: 12px;
+  background-color: #224239;
+  background-image: linear-gradient(112deg, transparent 42%, #edc47c20 50%, transparent 58%);
+  background-size: 240% 100%;
+  background-position: 100% 0;
+  transform-origin: left center;
+  color: #f6f1e7;
+  font: 500 12px/1.65 'Plus Jakarta Sans', Arial, sans-serif;
+}
+
+.powered-by strong {
+  color: #f5d79e;
+  font-weight: 700;
+}
+
+.powered-by-alias {
+  color: #d7e6dd;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .powered-by {
+    animation: footer-credit-shimmer 8s ease-in-out infinite;
+  }
+}
+
+@keyframes footer-credit-shimmer {
+  0% {
+    background-position: 100% 0;
+    transform: scale(1);
+  }
+  18% {
+    transform: scale(1.035);
+  }
+  35%, 100% {
+    background-position: 0 0;
+    transform: scale(1);
+  }
+}
 @media(max-width:600px){
   .app-header{display:block;padding:12px 16px}
   .app-header h1{font-size:18px}
