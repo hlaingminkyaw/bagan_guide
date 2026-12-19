@@ -47,7 +47,12 @@ export default function Guide() {
   const [userLocation, setUserLocation] = useState<{lat:number;lng:number;accuracy:number}>();
   const [focusTarget, setFocusTarget] = useState<{lat:number;lng:number}>();
   const [locationMessage, setLocationMessage] = useState('');
+  const [locating, setLocating] = useState(false);
+  const [locationCenterTick, setLocationCenterTick] = useState(0);
+  const [baganCenterTick, setBaganCenterTick] = useState(0);
+  const [mapFullscreen, setMapFullscreen] = useState(false);
   const locationWatch = useRef<number | null>(null);
+  const gotFirstLock = useRef(false);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [visited, setVisited] = useState<string[]>([]);
   useEffect(() => {
@@ -61,30 +66,73 @@ export default function Guide() {
     window.addEventListener('offline', update);
     return () => { window.removeEventListener('online', update); window.removeEventListener('offline', update); };
   }, []);
+  useEffect(() => {
+    if (!mapFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') setMapFullscreen(false); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mapFullscreen]);
   useEffect(() => () => { if (locationWatch.current !== null) navigator.geolocation.clearWatch(locationWatch.current); }, []);
-  function toggleLocation() {
+  function stopLocation() {
     if (locationWatch.current !== null) {
       navigator.geolocation.clearWatch(locationWatch.current);
       locationWatch.current = null;
-      setUserLocation(undefined);
-      setLocationMessage('');
-      return;
     }
-    if (!navigator.geolocation) { setLocationMessage('ဤ browser တွင် တည်နေရာမရနိုင်ပါ။'); return; }
-    setFocusTarget(undefined);
-    setLocationMessage('တည်နေရာ ရယူနေသည်…');
+    gotFirstLock.current = false;
+    setLocating(false);
+    setUserLocation(undefined);
+    setLocationMessage('');
+  }
+  function startLocationWatch(highAccuracy: boolean) {
+    if (locationWatch.current !== null) {
+      navigator.geolocation.clearWatch(locationWatch.current);
+      locationWatch.current = null;
+    }
     locationWatch.current = navigator.geolocation.watchPosition(
       position => {
         setUserLocation({lat:position.coords.latitude,lng:position.coords.longitude,accuracy:position.coords.accuracy});
         setLocationMessage('');
+        if (!gotFirstLock.current) {
+          gotFirstLock.current = true;
+          setLocationCenterTick(tick => tick + 1);
+        }
       },
       error => {
-        setLocationMessage(error.code===1 ? 'တည်နေရာခွင့်ပြုချက် မရပါ။ ဖုန်း setting မှ ပြန်စစ်ပါ။' : 'တည်နေရာ မရနိုင်သေးပါ။ GPS ဖွင့်ထားကြောင်း စစ်ပါ။');
-        if (locationWatch.current !== null) navigator.geolocation.clearWatch(locationWatch.current);
-        locationWatch.current = null;
+        if (error.code === 1) {
+          stopLocation();
+          setLocationMessage('တည်နေရာခွင့်ပြုချက် ပိတ်ထားသည်။ iPhone Settings → Privacy → Location Services → Safari တွင် Allow ဖွင့်ပါ။');
+          return;
+        }
+        if (highAccuracy) {
+          setLocationMessage('GPS ချိတ်ဆက်နေသည်…');
+          startLocationWatch(false);
+          return;
+        }
+        stopLocation();
+        setLocationMessage('GPS signal မရသေးပါ။ အပြင်ဘက် (မိုးကောင်းကင်မြင်ရသည့်နေရာ) တွင် ပြန်စမ်းပါ။');
       },
-      {enableHighAccuracy:true,maximumAge:10000,timeout:15000}
+      highAccuracy
+        ? {enableHighAccuracy:true,maximumAge:30000,timeout:12000}
+        : {enableHighAccuracy:false,maximumAge:120000,timeout:20000}
     );
+  }
+  function toggleLocation() {
+    if (locating || locationWatch.current !== null) {
+      stopLocation();
+      return;
+    }
+    if (!navigator.geolocation) { setLocationMessage('ဤ browser တွင် တည်နေရာမရနိုင်ပါ။'); return; }
+    if (!window.isSecureContext) { setLocationMessage('HTTPS ဖြင့် ဖွင့်မှသာ တည်နေရာ ရနိုင်ပါမည်။'); return; }
+    setFocusTarget(undefined);
+    setLocating(true);
+    gotFirstLock.current = false;
+    setLocationMessage('တည်နေရာ ရယူနေသည်…');
+    startLocationWatch(true);
   }
   function toggleFavorite(id: string) {
     setFavorites(current => {
@@ -142,7 +190,21 @@ export default function Guide() {
     <section className="content-grid"><div className="left-column"><div className="section-label"><span>၁ / ခရီးလမ်းကြောင်းရွေးရန်</span><small>မျဉ်းဖြောင့် အသွားအပြန်</small></div>{data.ebike_routes.map(r => <article className={'route-card '+(r.id===routeId?'chosen':'')} key={r.id} onClick={()=>setRouteId(r.id)}><div><p className="route-kind">{r.period==='morning'?'မနက်ပိုင်း':'ညနေပိုင်း'} · ဘက်ထရီအကွာအဝေး မသိရသေး</p><h2>{routeTitle(r.id, r.title)}</h2><p>{routeNote(r.id, r.terrain_note)}</p></div><strong>{loopDistance(r)} <small>ကီလိုမီတာ</small></strong></article>)}<h2 className="mt-5 mb-2 font-bold">အခြားခရီးစဉ်များ</h2>
     {data.reference_routes.map((r,i)=><button key={r.id} className={'route-card w-full text-left text-sm '+(r.id===routeId?'chosen':'')} onClick={()=>{setRouteId(r.id);setSelectedId(r.stops[0].place_id)}}>{i+1}. {routeTitle(r.id, r.title)} · နေရာ {r.stops.length} ခု</button>)}
     <a className="text-xs underline" href={data.meta.route_source}>မူရင်းခရီးစဉ် ↗</a><div className="safety"><b>မထွက်ခင် စစ်ရန်</b><p>ဘရိတ်၊ မီး၊ ဘက်ထရီ စစ်ပါ။ အငှားဆိုင်နှင့် ပြန်အပ်ချိန် သဘောတူပါ။ မှောင်ပြီးနောက် မီးမရှိသော သဲလမ်းများကို ရှောင်ပါ။</p></div></div>
-    <div className={online ? 'map-wrap' : 'map-wrap map-wrap-offline'}><div className="map-filter">{categories.map(f=><button key={f.id} className={filter===f.id?'active':''} onClick={()=>chooseCategory(f.id)} aria-pressed={filter===f.id}>{categoryColors[f.id] && <span className="category-dot" style={{backgroundColor:categoryColors[f.id]}} />}{f.label}</button>)}</div><div className="location-control"><button type="button" onClick={toggleLocation} aria-pressed={locationWatch.current !== null}>{locationWatch.current !== null ? '● တည်နေရာပြနေသည် · ပိတ်ရန်' : '◎ ကျွန်ုပ်၏တည်နေရာ'}</button>{locationMessage && <span role="status">{locationMessage}</span>}</div>{visible.length===0 && filter!=='all' && <div className="map-empty">ဤအမျိုးအစားတွင် နေရာမရှိပါ။</div>}{online ? <BaganMap key={hotelId+routeId} hotel={hotel} roundTrip={!!ride} places={visible.filter(p=>p.id!==hotelId)} route={routePlaces} selected={selected?.id} onSelect={setSelectedId} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} /> : <OfflineMap hotel={hotel} roundTrip={!!ride} places={visible.filter(p=>p.id!==hotelId)} route={routePlaces} selected={selected?.id} onSelect={setSelectedId} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} />}<p className="map-caption"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · လမ်းအခြေအနေကို ဒေသခံများထံ စစ်ဆေးပါ။</p></div>
+    <div className={[online ? 'map-wrap' : 'map-wrap map-wrap-offline', mapFullscreen ? 'map-wrap-fullscreen' : ''].filter(Boolean).join(' ')}>
+      <div className="map-filter">{categories.map(f=><button key={f.id} className={filter===f.id?'active':''} onClick={()=>chooseCategory(f.id)} aria-pressed={filter===f.id}>{categoryColors[f.id] && <span className="category-dot" style={{backgroundColor:categoryColors[f.id]}} />}{f.label}</button>)}</div>
+      <div className="location-control">
+        <button type="button" onClick={toggleLocation} aria-pressed={locating}>{locating ? '● တည်နေရာ · ပိတ်ရန်' : '◎ ကျွန်ုပ်၏တည်နေရာ'}</button>
+        {userLocation && <button type="button" onClick={()=>{setFocusTarget(undefined);setLocationCenterTick(t=>t+1)}}>◎ ကျွန်ုပ်နေရာ</button>}
+        {userLocation && <button type="button" onClick={()=>{setFocusTarget(undefined);setBaganCenterTick(t=>t+1)}}>⌂ ပုဂံသို့</button>}
+        <button type="button" className="fullscreen-toggle" onClick={()=>setMapFullscreen(v=>!v)} aria-pressed={mapFullscreen}>{mapFullscreen ? '✕ ပိတ်ရန်' : '⛶ အပြည့်ကြည့်ရန်'}</button>
+        {locationMessage && <span role="status">{locationMessage}</span>}
+        {userLocation && !locationMessage && <span role="status">GPS ±{Math.round(userLocation.accuracy)}m · ဟိုတယ်မှ {km([userLocation.lat,userLocation.lng],[hotel.lat,hotel.lng]).toFixed(1)} km</span>}
+      </div>
+      {visible.length===0 && filter!=='all' && <div className="map-empty">ဤအမျိုးအစားတွင် နေရာမရှိပါ။</div>}
+      {online ? <BaganMap key={hotelId+routeId} hotel={hotel} roundTrip={!!ride} places={visible.filter(p=>p.id!==hotelId)} route={routePlaces} selected={selected?.id} onSelect={setSelectedId} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} fullscreen={mapFullscreen} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} /> : <OfflineMap hotel={hotel} roundTrip={!!ride} places={visible.filter(p=>p.id!==hotelId)} route={routePlaces} selected={selected?.id} onSelect={setSelectedId} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} fullscreen={mapFullscreen} />}
+      {mapFullscreen && selected && <div className="fullscreen-selected-bar"><span><strong>{selected.name_mm || selected.name_en}</strong><small>{selected.name_en} · ဟိုတယ်မှ {km([selected.lat,selected.lng],[hotel.lat,hotel.lng]).toFixed(1)} km</small></span><button type="button" onClick={()=>{setMapFullscreen(false);requestAnimationFrame(()=>document.querySelector('.drawer')?.scrollIntoView({block:'start',behavior:'smooth'}))}}>အသေးစိတ်</button></div>}
+      <p className="map-caption"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · လမ်းအခြေအနေကို ဒေသခံများထံ စစ်ဆေးပါ။</p>
+    </div>
     <aside className="drawer">{selected && <><div className="drawer-top"><span className="place-icon">{icons[selected.category]}</span><span className={selected.verified ? 'badge verified':'badge'}>{selected.verified ? 'စစ်ဆေးပြီး' : 'အတည်ပြုရန်လို'}</span></div><p className="eyebrow">{selected.zone.replace('_',' ')} · {selected.category==='temple'?'ဘုရား':selected.category==='hotel'?'ဟိုတယ်':selected.category==='restaurant'?'စားသောက်ဆိုင်':'နေရာ'}</p><h2>{selected.name_mm || selected.name_en}</h2><div className="place-actions"><button className="favorite-button" onClick={()=>toggleFavorite(selected.id)} aria-pressed={favorites.includes(selected.id)}>{favorites.includes(selected.id)?'★ သိမ်းထားပြီး':'☆ အကြိုက်ဆုံးထဲ သိမ်းရန်'}</button><button className="favorite-button" onClick={()=>toggleVisited(selected.id)} aria-pressed={visited.includes(selected.id)}>{visited.includes(selected.id)?'✓ သွားပြီး':'○ သွားပြီးဟု မှတ်ရန်'}</button></div>{selected.name_mm && <p className="burmese secondary-name">{selected.name_en}</p>}{selected.photo && <figure className="my-4">
       <img className="w-full rounded" src={selected.photo.src} alt={selected.id==='myazedi_pagoda'?'Myazedi inscription':selected.name_en}/>
     <figcaption className="mt-1 text-xs"><a className="underline" href={selected.photo.source}>{selected.photo.author} · မူရင်းပုံ</a> · <a className="underline" href={selected.photo.license_url}>{selected.photo.license}</a></figcaption>
