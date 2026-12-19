@@ -13,6 +13,7 @@
     "data:validate": "node scripts/validate-bagan-data.mjs"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "leaflet": "^1.9.4",
     "next": "^16.5.3",
     "react": "^19.2.0",

@@ -1,4 +1,4 @@
-const CACHE = 'bagan-guide-v15';
+const CACHE = 'bagan-guide-v16';
 const CORE = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/api/bagan'];
 
 async function fetchWithTimeout(request, ms = 4000) {
@@ -32,7 +32,7 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/_next/webpack-hmr')) return;
+  if (url.pathname.startsWith('/_next/webpack-hmr') || url.pathname.startsWith('/_vercel/')) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
