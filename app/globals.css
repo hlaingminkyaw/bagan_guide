@@ -88,8 +88,9 @@ body{font-family:'Noto Sans Myanmar','Myanmar Text','Plus Jakarta Sans',Arial,sa
 .restaurant-directory article a{text-decoration:underline;color:#93563b}
 @media(max-width:600px){.restaurant-directory>div{grid-template-columns:1fr}}
 .left-column,.drawer{padding:24px}
-.map-filter{display:flex;max-width:calc(100% - 28px);overflow-x:auto;top:12px;left:12px;border-radius:12px}
-.location-control{position:absolute;z-index:2;top:62px;left:12px;right:12px;display:flex;align-items:center;gap:8px;pointer-events:none}
+.map-filter{display:flex;max-width:calc(100% - 28px);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;top:12px;left:12px;border-radius:12px}
+.map-filter::-webkit-scrollbar{display:none}
+.location-control{position:absolute;z-index:2;top:62px;left:12px;right:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;pointer-events:none}
 .location-control button{pointer-events:auto;border:1px solid #d8d6cb;background:#fffdf8;color:#18352d;box-shadow:0 2px 12px #18352d22;border-radius:8px;padding:9px 12px;font-size:12px;white-space:nowrap}
 .location-control button[aria-pressed="true"]{background:#e6f1ff;border-color:#2673c7;color:#174b89}
 .location-control span{background:#fffdf8;padding:8px;border-radius:6px;font-size:11px;line-height:1.5}
@@ -99,6 +100,13 @@ body{font-family:'Noto Sans Myanmar','Myanmar Text','Plus Jakarta Sans',Arial,sa
 .map-empty{position:absolute;z-index:3;top:112px;left:12px;right:12px;max-width:280px;padding:10px 12px;border-radius:8px;background:#fffdf8;color:#53645e;box-shadow:0 2px 12px #18352d22;font-size:12px}
 .map-wrap{scroll-margin-top:12px}
 .map-caption{max-width:calc(100% - 56px)}
+.map-wrap-offline{display:flex;flex-direction:column;gap:10px;padding-top:12px;min-height:0}
+.map-wrap-offline .map-filter{position:static;margin:0 12px;max-width:calc(100% - 24px)}
+.map-wrap-offline .location-control{position:static;margin:0 12px;pointer-events:auto}
+.map-wrap-offline .map-empty{position:static;margin:0 12px;max-width:none}
+.map-wrap-offline .offline-map{min-height:0;flex:1;justify-content:flex-start;padding:8px 18px 18px;gap:6px}
+.map-wrap-offline .offline-map p{margin:0}
+.map-wrap-offline .map-caption{position:static;max-width:none;width:100%;padding:9px 14px}
 button,select,input,summary{touch-action:manipulation}
 footer{padding-bottom:calc(23px + env(safe-area-inset-bottom, 0px))}
 @media(max-width:600px){
@@ -120,7 +128,8 @@ footer{padding-bottom:calc(23px + env(safe-area-inset-bottom, 0px))}
   .ride-stat b{font-size:16px}
   .content-grid{display:flex;flex-direction:column}
   .map-wrap{order:1;min-height:360px}
-  .offline-map{min-height:360px}
+  .map-wrap-offline{min-height:0}
+  .offline-map{min-height:0}
   .map-canvas{min-height:360px}
   .left-column{order:2;padding:20px 16px}
   .drawer{order:3;padding:20px 16px}
