@@ -149,7 +149,8 @@ export default function Guide() {
     });
   }
   const hotel = data.hotels.find(h => h.id === hotelId)!; const ride = data.ebike_routes.find(r => r.id === routeId); const route = ride ?? data.reference_routes.find(r=>r.id===routeId)!;
-  const routePlaces = route.stops.map(s => data.places.find(p => p.id === s.place_id)!).filter(Boolean); const selected = data.places.find(p => p.id === selectedId) || routePlaces[0];
+  const routePlaces = useMemo(() => route.stops.map(s => data.places.find(p => p.id === s.place_id)!).filter(Boolean), [route]);
+  const selected = data.places.find(p => p.id === selectedId) || routePlaces[0];
   const visible = useMemo(() => data.places.filter(p => {
     const matchesCategory = filter === 'all' || (filter === 'favorites' ? favorites.includes(p.id) : p.category === filter);
     const matchesQuery = `${p.name_mm || ''} ${p.name_en}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
@@ -201,7 +202,7 @@ export default function Guide() {
         {userLocation && !locationMessage && <span role="status">GPS ±{Math.round(userLocation.accuracy)}m · ဟိုတယ်မှ {km([userLocation.lat,userLocation.lng],[hotel.lat,hotel.lng]).toFixed(1)} km</span>}
       </div>
       {visible.length===0 && filter!=='all' && <div className="map-empty">ဤအမျိုးအစားတွင် နေရာမရှိပါ။</div>}
-      {online ? <BaganMap key={hotelId+routeId} hotel={hotel} roundTrip={!!ride} places={visible.filter(p=>p.id!==hotelId)} route={routePlaces} selected={selected?.id} onSelect={setSelectedId} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} fullscreen={mapFullscreen} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} /> : <OfflineMap hotel={hotel} roundTrip={!!ride} places={visible.filter(p=>p.id!==hotelId)} route={routePlaces} selected={selected?.id} onSelect={setSelectedId} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} fullscreen={mapFullscreen} />}
+      {online ? <BaganMap key={hotelId+routeId} hotel={hotel} roundTrip={!!ride} places={visible.filter(p=>p.id!==hotelId)} route={routePlaces} selected={selected?.id} onSelect={setSelectedId} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} fullscreen={mapFullscreen} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} /> : <OfflineMap hotel={hotel} routeId={route.id} roundTrip={!!ride} places={visible.filter(p=>p.id!==hotelId)} route={routePlaces} selected={selected?.id} onSelect={setSelectedId} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} fullscreen={mapFullscreen} />}
       {mapFullscreen && selected && <div className="fullscreen-selected-bar"><span><strong>{selected.name_mm || selected.name_en}</strong><small>{selected.name_en} · ဟိုတယ်မှ {km([selected.lat,selected.lng],[hotel.lat,hotel.lng]).toFixed(1)} km</small></span><button type="button" onClick={()=>{setMapFullscreen(false);requestAnimationFrame(()=>document.querySelector('.drawer')?.scrollIntoView({block:'start',behavior:'smooth'}))}}>အသေးစိတ်</button></div>}
       <p className="map-caption"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · လမ်းအခြေအနေကို ဒေသခံများထံ စစ်ဆေးပါ။</p>
     </div>

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 
 const CACHE_PREFIX = 'bagan-guide-';
-const EXPECTED_CACHE = 'bagan-guide-v9';
+const EXPECTED_CACHE = 'bagan-guide-v10';
 
 async function checkCacheReady() {
   if (!('caches' in window)) return false;
@@ -60,7 +60,7 @@ export function RegisterSW() {
   if (process.env.NODE_ENV === 'development') return null;
 
   const statusText =
-    status === 'ready' ? '✓ အခြေခံစာမျက်နှာနှင့် နေရာဒေတာ offline သိမ်းပြီး (v9)' :
+    status === 'ready' ? '✓ အခြေခံစာမျက်နှာနှင့် နေရာဒေတာ offline သိမ်းပြီး (v10)' :
     status === 'insecure' ? 'HTTPS ဖြင့် ဖွင့်မှသာ ဖုန်းတွင် Offline/Install နှင့် GPS စမ်းနိုင်မည်' :
     status === 'checking' ? 'Offline သိမ်းဆည်းမှု စစ်ဆေးနေသည်…' :
     'Offline သိမ်းဆည်းမှု မပြီးသေးပါ';

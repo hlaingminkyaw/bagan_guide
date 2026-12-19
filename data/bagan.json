@@ -568,7 +568,7 @@
     {
       "id": "seinnyet_nyima_pagoda",
       "name_en": "Seinnyet Nyima Pagoda",
-      "name_mm": "စိန်ညက်ညီမဘုရား",
+      "name_mm": "စိမ်းညက်ညီမဘုရား",
       "zone": "new_bagan",
       "category": "temple",
       "climb_allowed": false,
@@ -583,7 +583,7 @@
       "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
       "era_mm": "ပုဂံခေတ်နှောင်း",
       "patron_mm": null,
-      "history_mm": "စိန်ညက်ညီအစ်မဟု တွဲခေါ်သည့် အဆောက်အအုံနှစ်ခုတွင် ညီမသည် စေတီဖြစ်ပြီး အစ်မသည် ဂူဘုရားဖြစ်သည်။",
+      "history_mm": "စိမ်းညက်ညီအစ်မဟု တွဲခေါ်သည့် အဆောက်အအုံနှစ်ခုတွင် ညီမသည် စေတီဖြစ်ပြီး အစ်မသည် ဂူဘုရားဖြစ်သည်။",
       "history_sources": [
         "https://mdn.gov.mm/index.php/en/temples-and-stupas-bagan-successive-eras"
       ]

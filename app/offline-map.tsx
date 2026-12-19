@@ -1,9 +1,10 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type Point = { id: string; name_en: string; name_mm?: string; lat: number; lng: number; category: string };
 type UserLocation = { lat: number; lng: number; accuracy: number };
 type FocusTarget = { lat: number; lng: number };
+type Camera = { centerLat: number; centerLng: number; scale: number };
 
 const COLORS: Record<string, string> = {
   temple: '#a14b34',
@@ -38,44 +39,17 @@ const RIVER_POINTS: [number, number][] = [
 
 // Schematic main road corridors connecting Bagan's major zones & landmarks
 const MAIN_ROADS: [number, number][][] = [
-  // Anawrahta Road: Nyaung U -> Shwezigon -> Htilominlo -> Ananda -> Old Bagan
   [[21.195, 94.912], [21.194, 94.899], [21.193, 94.894], [21.179, 94.880], [21.174, 94.870], [21.172, 94.864], [21.174, 94.859]],
-  // Old Bagan -> Myinkaba -> New Bagan -> Lawkananda
   [[21.172, 94.864], [21.166, 94.864], [21.160, 94.861], [21.153, 94.859], [21.145, 94.858], [21.133, 94.860], [21.128, 94.852]],
-  // Nyaung U / Airport Road -> Bagan Sense -> Heritage -> Minnanthu -> New Bagan
   [[21.194, 94.900], [21.184, 94.910], [21.176, 94.917], [21.172, 94.923], [21.164, 94.906], [21.158, 94.892], [21.146, 94.885], [21.135, 94.865]],
-  // Central Plain Connector: Ananda -> Dhammayangyi -> Sulamani -> Minnanthu
   [[21.171, 94.868], [21.163, 94.873], [21.165, 94.881], [21.160, 94.890], [21.162, 94.903]],
-  // Southern link: Shwesandaw -> Dhammayangyi -> Dhammayazika
   [[21.164, 94.866], [21.162, 94.873], [21.146, 94.883]],
 ];
 
-const W = 600;
-const H = 440;
 const COS_LAT = Math.cos((21.17 * Math.PI) / 180);
-const BASE_MIN_LAT = 21.120;
-const BASE_MAX_LAT = 21.212;
-const BASE_MIN_LNG = 94.844;
-const BASE_MAX_LNG = 94.952;
-const MIN_ZOOM = 0.7;
-const MAX_ZOOM = 8;
-
-function toBaseXY(lat: number, lng: number): [number, number] {
-  const spanX = (BASE_MAX_LNG - BASE_MIN_LNG) * COS_LAT;
-  const spanY = BASE_MAX_LAT - BASE_MIN_LAT;
-  const scale = Math.min((W - 60) / spanX, (H - 60) / spanY);
-  const padX = (W - spanX * scale) / 2;
-  const padY = (H - spanY * scale) / 2;
-  const x = padX + (lng - BASE_MIN_LNG) * COS_LAT * scale;
-  const y = padY + (BASE_MAX_LAT - lat) * scale;
-  return [x, y];
-}
-
-function metersPerBaseUnit() {
-  const [x1] = toBaseXY(21.17, 94.85);
-  const [x2] = toBaseXY(21.17, 94.95);
-  return (0.1 * 111320 * COS_LAT) / Math.abs(x2 - x1);
-}
+const MIN_SCALE = 1500; // px per deg lat
+const MAX_SCALE = 60000;
+const BASE_SCALE = 3600;
 
 function haversineKm(a: [number, number], b: [number, number]) {
   const r = 6371;
@@ -96,23 +70,43 @@ function compassMM(from: [number, number], to: [number, number]) {
   return dirs[Math.round(deg / 45) % 8];
 }
 
-function computeFit(points: [number, number][]) {
-  if (!points.length) return { zoom: 1, tx: 0, ty: 0 };
-  const coords = points.map(([lat, lng]) => toBaseXY(lat, lng));
-  const minX = Math.min(...coords.map(c => c[0]));
-  const maxX = Math.max(...coords.map(c => c[0]));
-  const minY = Math.min(...coords.map(c => c[1]));
-  const maxY = Math.max(...coords.map(c => c[1]));
-  const spanX = Math.max(maxX - minX, 70);
-  const spanY = Math.max(maxY - minY, 70);
-  const zoom = Math.max(1, Math.min(3.5, Math.min((W - 96) / spanX, (H - 96) / spanY)));
-  const cx = (minX + maxX) / 2;
-  const cy = (minY + maxY) / 2;
-  return { zoom, tx: W / 2 - cx * zoom, ty: H / 2 - cy * zoom };
+function projectPoint(lat: number, lng: number, cam: Camera, w: number, h: number): [number, number] {
+  return [
+    w / 2 + (lng - cam.centerLng) * COS_LAT * cam.scale,
+    h / 2 - (lat - cam.centerLat) * cam.scale,
+  ];
+}
+
+function unprojectPoint(x: number, y: number, cam: Camera, w: number, h: number): [number, number] {
+  return [
+    cam.centerLat - (y - h / 2) / cam.scale,
+    cam.centerLng + (x - w / 2) / (COS_LAT * cam.scale),
+  ];
+}
+
+function fitCamera(points: [number, number][], w: number, h: number): Camera {
+  if (!points.length) return { centerLat: 21.168, centerLng: 94.885, scale: BASE_SCALE };
+  const lats = points.map(p => p[0]);
+  const lngs = points.map(p => p[1]);
+  const minLat = Math.min(...lats);
+  const maxLat = Math.max(...lats);
+  const minLng = Math.min(...lngs);
+  const maxLng = Math.max(...lngs);
+  const spanLat = Math.max(maxLat - minLat, 0.015);
+  const spanLng = Math.max((maxLng - minLng) * COS_LAT, 0.015);
+  const usableW = Math.max(120, w - 76);
+  const usableH = Math.max(120, h - 92);
+  const scale = Math.max(MIN_SCALE, Math.min(14000, Math.min(usableW / spanLng, usableH / spanLat)));
+  return {
+    centerLat: (minLat + maxLat) / 2,
+    centerLng: (minLng + maxLng) / 2,
+    scale,
+  };
 }
 
 export default function OfflineMap({
   hotel,
+  routeId,
   roundTrip,
   places,
   route,
@@ -127,6 +121,7 @@ export default function OfflineMap({
   fullscreen,
 }: {
   hotel: { id: string; name: string };
+  routeId: string;
   roundTrip: boolean;
   places: Point[];
   route: Point[];
@@ -140,120 +135,165 @@ export default function OfflineMap({
   baganCenterTick: number;
   fullscreen: boolean;
 }) {
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const [size, setSize] = useState({ w: 360, h: 380 });
+  const sizeRef = useRef(size);
+  sizeRef.current = size;
+
   const userInBagan = userLocation ? haversineKm([userLocation.lat, userLocation.lng], origin) <= 25 : false;
 
-  const fitPoints = useMemo(() => {
+  function currentFitPoints(): [number, number][] {
     const pts: [number, number][] = [origin];
     if (filter === 'all' && route.length) {
       route.forEach(p => pts.push([p.lat, p.lng]));
     } else if (places.length) {
       places.forEach(p => pts.push([p.lat, p.lng]));
     }
-    if (userLocation && userInBagan) pts.push([userLocation.lat, userLocation.lng]);
     return pts;
-  }, [origin, route, places, filter, userLocation, userInBagan]);
+  }
 
-  const [view, setView] = useState(() => computeFit(fitPoints));
-  const viewRef = useRef(view);
-  viewRef.current = view;
+  const [camera, setCamera] = useState<Camera>(() => fitCamera(currentFitPoints(), 360, 380));
+  const cameraRef = useRef(camera);
+  cameraRef.current = camera;
 
-  const svgRef = useRef<SVGSVGElement | null>(null);
-  const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
-  const gestureRef = useRef<{
-    mode: 'pan' | 'pinch';
-    startX: number;
-    startY: number;
-    startDist: number;
-    startView: { zoom: number; tx: number; ty: number };
-    moved: boolean;
-  } | null>(null);
-  const lastTapRef = useRef<{ time: number; x: number; y: number } | null>(null);
-
+  // Measure actual stage pixel dimensions 1:1 (eliminates aspect/slice misalignment on iPhone portrait & fullscreen)
   useEffect(() => {
-    setView(computeFit(fitPoints));
-  }, [hotel.id, filter, route, baganCenterTick]);
+    const el = stageRef.current;
+    if (!el) return;
+    const updateSize = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setSize(prev =>
+          Math.abs(prev.w - rect.width) > 1 || Math.abs(prev.h - rect.height) > 1
+            ? { w: Math.round(rect.width), h: Math.round(rect.height) }
+            : prev
+        );
+      }
+    };
+    updateSize();
+    const ro = new ResizeObserver(updateSize);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [fullscreen]);
 
+  // Refit ONLY when hotel, routeId, filter, or explicit Reset changes — NEVER when tapping a pin!
+  const didInitialFit = useRef(false);
+  useEffect(() => {
+    const { w, h } = sizeRef.current;
+    setCamera(fitCamera(currentFitPoints(), w, h));
+    didInitialFit.current = true;
+  }, [hotel.id, routeId, filter, baganCenterTick]);
+
+  // One-time refit once real ResizeObserver width is known on mount
+  const didResizeFit = useRef(false);
+  useEffect(() => {
+    if (!didResizeFit.current && size.w !== 360) {
+      didResizeFit.current = true;
+      setCamera(fitCamera(currentFitPoints(), size.w, size.h));
+    }
+  }, [size.w, size.h]);
+
+  // Center on external focusTarget (search result or nearby card tap)
   useEffect(() => {
     if (!focusTarget) return;
-    const [fx, fy] = toBaseXY(focusTarget.lat, focusTarget.lng);
-    setView(current => {
-      const zoom = Math.max(current.zoom, 2.8);
-      return { zoom, tx: W / 2 - fx * zoom, ty: H / 2 - fy * zoom };
-    });
+    setCamera(current => ({
+      centerLat: focusTarget.lat,
+      centerLng: focusTarget.lng,
+      scale: Math.max(current.scale, 11000),
+    }));
   }, [focusTarget]);
 
+  // Center on live GPS when locked or user taps "ကျွန်ုပ်နေရာ"
   useEffect(() => {
     if (!locationCenterTick || !userLocation || !userInBagan) return;
-    const [ux, uy] = toBaseXY(userLocation.lat, userLocation.lng);
-    setView(current => {
-      const zoom = Math.max(current.zoom, 2.8);
-      return { zoom, tx: W / 2 - ux * zoom, ty: H / 2 - uy * zoom };
-    });
+    setCamera(current => ({
+      centerLat: userLocation.lat,
+      centerLng: userLocation.lng,
+      scale: Math.max(current.scale, 11000),
+    }));
   }, [locationCenterTick, userLocation, userInBagan]);
 
-  // Mouse wheel / trackpad zoom on desktop
+  // Mouse wheel / trackpad zoom
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       const rect = svg.getBoundingClientRect();
-      const sx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * W;
-      const sy = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * H;
-      const factor = e.deltaY < 0 ? 1.2 : 1 / 1.2;
-      setView(current => {
-        const nextZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, current.zoom * factor));
-        const ratio = nextZoom / current.zoom;
-        return {
-          zoom: nextZoom,
-          tx: sx - (sx - current.tx) * ratio,
-          ty: sy - (sy - current.ty) * ratio,
-        };
-      });
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const factor = e.deltaY < 0 ? 1.25 : 1 / 1.25;
+      zoomAround(factor, x, y);
     };
     svg.addEventListener('wheel', onWheel, { passive: false });
     return () => svg.removeEventListener('wheel', onWheel);
   }, []);
 
-  function clientToSvg(clientX: number, clientY: number): [number, number] {
-    const rect = svgRef.current?.getBoundingClientRect();
-    if (!rect || !rect.width || !rect.height) return [W / 2, H / 2];
-    return [((clientX - rect.left) / rect.width) * W, ((clientY - rect.top) / rect.height) * H];
-  }
-
-  function zoomAt(factor: number, anchorX = W / 2, anchorY = H / 2) {
-    setView(current => {
-      const nextZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, current.zoom * factor));
-      const ratio = nextZoom / current.zoom;
+  function zoomAround(factor: number, x: number, y: number) {
+    const { w, h } = sizeRef.current;
+    setCamera(current => {
+      const nextScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, current.scale * factor));
+      const [anchorLat, anchorLng] = unprojectPoint(x, y, current, w, h);
       return {
-        zoom: nextZoom,
-        tx: anchorX - (anchorX - current.tx) * ratio,
-        ty: anchorY - (anchorY - current.ty) * ratio,
+        scale: nextScale,
+        centerLat: anchorLat + (y - h / 2) / nextScale,
+        centerLng: anchorLng - (x - w / 2) / (COS_LAT * nextScale),
       };
     });
   }
 
+  const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const gestureRef = useRef<{
+    mode: 'pan' | 'pinch';
+    startX: number;
+    startY: number;
+    startDist: number;
+    anchorLat: number;
+    anchorLng: number;
+    startCam: Camera;
+    moved: boolean;
+  } | null>(null);
+  const lastTapRef = useRef<{ time: number; x: number; y: number } | null>(null);
+
+  function localXY(clientX: number, clientY: number): [number, number] {
+    const rect = svgRef.current?.getBoundingClientRect();
+    if (!rect) return [sizeRef.current.w / 2, sizeRef.current.h / 2];
+    return [clientX - rect.left, clientY - rect.top];
+  }
+
   function initGesture() {
     const pts = Array.from(pointersRef.current.values());
+    const { w, h } = sizeRef.current;
+    const cam = cameraRef.current;
     if (pts.length === 1) {
+      const [lx, ly] = localXY(pts[0].x, pts[0].y);
+      const [anchorLat, anchorLng] = unprojectPoint(lx, ly, cam, w, h);
       gestureRef.current = {
         mode: 'pan',
-        startX: pts[0].x,
-        startY: pts[0].y,
+        startX: lx,
+        startY: ly,
         startDist: 0,
-        startView: { ...viewRef.current },
+        anchorLat,
+        anchorLng,
+        startCam: { ...cam },
         moved: false,
       };
     } else if (pts.length >= 2) {
-      const mx = (pts[0].x + pts[1].x) / 2;
-      const my = (pts[0].y + pts[1].y) / 2;
-      const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+      const [x0, y0] = localXY(pts[0].x, pts[0].y);
+      const [x1, y1] = localXY(pts[1].x, pts[1].y);
+      const mx = (x0 + x1) / 2;
+      const my = (y0 + y1) / 2;
+      const dist = Math.max(10, Math.hypot(x1 - x0, y1 - y0));
+      const [anchorLat, anchorLng] = unprojectPoint(mx, my, cam, w, h);
       gestureRef.current = {
         mode: 'pinch',
         startX: mx,
         startY: my,
         startDist: dist,
-        startView: { ...viewRef.current },
+        anchorLat,
+        anchorLng,
+        startCam: { ...cam },
         moved: true,
       };
     } else {
@@ -270,65 +310,91 @@ export default function OfflineMap({
   function onPointerMove(e: React.PointerEvent<SVGSVGElement>) {
     if (!pointersRef.current.has(e.pointerId)) return;
     pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    const gesture = gestureRef.current;
-    const rect = svgRef.current?.getBoundingClientRect();
-    if (!gesture || !rect || !rect.width || !rect.height) return;
-
+    const g = gestureRef.current;
+    if (!g) return;
+    const { w, h } = sizeRef.current;
     const pts = Array.from(pointersRef.current.values());
-    if (gesture.mode === 'pinch' && pts.length >= 2) {
-      const mx = (pts[0].x + pts[1].x) / 2;
-      const my = (pts[0].y + pts[1].y) / 2;
-      const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
-      const [startSvgX, startSvgY] = clientToSvg(gesture.startX, gesture.startY);
-      const [curSvgX, curSvgY] = clientToSvg(mx, my);
-      const nextZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, gesture.startView.zoom * (dist / gesture.startDist)));
-      const ratio = nextZoom / gesture.startView.zoom;
-      setView({
-        zoom: nextZoom,
-        tx: curSvgX - (startSvgX - gesture.startView.tx) * ratio,
-        ty: curSvgY - (startSvgY - gesture.startView.ty) * ratio,
+
+    if (g.mode === 'pinch' && pts.length >= 2) {
+      const [x0, y0] = localXY(pts[0].x, pts[0].y);
+      const [x1, y1] = localXY(pts[1].x, pts[1].y);
+      const mx = (x0 + x1) / 2;
+      const my = (y0 + y1) / 2;
+      const dist = Math.max(10, Math.hypot(x1 - x0, y1 - y0));
+      const nextScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, g.startCam.scale * (dist / g.startDist)));
+      setCamera({
+        scale: nextScale,
+        centerLat: g.anchorLat + (my - h / 2) / nextScale,
+        centerLng: g.anchorLng - (mx - w / 2) / (COS_LAT * nextScale),
       });
-    } else if (gesture.mode === 'pan' && pts.length === 1) {
-      const dxPx = pts[0].x - gesture.startX;
-      const dyPx = pts[0].y - gesture.startY;
-      if (Math.hypot(dxPx, dyPx) > 7) gesture.moved = true;
-      const scaleX = W / rect.width;
-      const scaleY = H / rect.height;
-      setView({
-        zoom: gesture.startView.zoom,
-        tx: gesture.startView.tx + dxPx * scaleX,
-        ty: gesture.startView.ty + dyPx * scaleY,
+    } else if (g.mode === 'pan' && pts.length === 1) {
+      const [lx, ly] = localXY(pts[0].x, pts[0].y);
+      const dx = lx - g.startX;
+      const dy = ly - g.startY;
+      if (Math.hypot(dx, dy) > 8) g.moved = true;
+      setCamera({
+        scale: g.startCam.scale,
+        centerLat: g.startCam.centerLat + dy / g.startCam.scale,
+        centerLng: g.startCam.centerLng - dx / (COS_LAT * g.startCam.scale),
       });
     }
+  }
+
+  function findClosestPin(tapX: number, tapY: number): string | null {
+    const { w, h } = sizeRef.current;
+    const cam = cameraRef.current;
+    let bestId: string | null = null;
+    let bestDist = 28; // max tap radius in CSS px
+
+    const [hx, hy] = projectPoint(origin[0], origin[1], cam, w, h);
+    const hotelDist = Math.hypot(hx - tapX, hy - tapY);
+    if (hotelDist <= bestDist) {
+      bestDist = hotelDist;
+      bestId = hotel.id;
+    }
+
+    for (const place of places) {
+      const [px, py] = projectPoint(place.lat, place.lng, cam, w, h);
+      const d = Math.hypot(px - tapX, py - tapY);
+      if (d < bestDist) {
+        bestDist = d;
+        bestId = place.id;
+      }
+    }
+    return bestId;
   }
 
   function onPointerUp(e: React.PointerEvent<SVGSVGElement>) {
     const wasTap = gestureRef.current?.mode === 'pan' && !gestureRef.current.moved;
     pointersRef.current.delete(e.pointerId);
 
-    if (wasTap && pointersRef.current.size === 0 && !(e.target as Element).closest('[data-pin="true"]')) {
-      const now = Date.now();
-      const prev = lastTapRef.current;
-      if (prev && now - prev.time < 320 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 36) {
-        const [ax, ay] = clientToSvg(e.clientX, e.clientY);
-        zoomAt(1.65, ax, ay);
+    if (wasTap && pointersRef.current.size === 0) {
+      const [tapX, tapY] = localXY(e.clientX, e.clientY);
+      const hitId = findClosestPin(tapX, tapY);
+      if (hitId) {
+        onSelect(hitId);
         lastTapRef.current = null;
       } else {
-        lastTapRef.current = { time: now, x: e.clientX, y: e.clientY };
+        const now = Date.now();
+        const prev = lastTapRef.current;
+        if (prev && now - prev.time < 320 && Math.hypot(tapX - prev.x, tapY - prev.y) < 36) {
+          zoomAround(1.75, tapX, tapY);
+          lastTapRef.current = null;
+        } else {
+          lastTapRef.current = { time: now, x: tapX, y: tapY };
+        }
       }
     }
 
     if (pointersRef.current.size > 0) {
       initGesture();
     } else {
-      setTimeout(() => { gestureRef.current = null; }, 0);
+      gestureRef.current = null;
     }
   }
 
-  function project(lat: number, lng: number): [number, number] {
-    const [bx, by] = toBaseXY(lat, lng);
-    return [bx * view.zoom + view.tx, by * view.zoom + view.ty];
-  }
+  const { w, h } = size;
+  const project = (lat: number, lng: number) => projectPoint(lat, lng, camera, w, h);
 
   const riverPath = RIVER_POINTS.map(([lat, lng], i) => {
     const [x, y] = project(lat, lng);
@@ -359,15 +425,20 @@ export default function OfflineMap({
   const returnFromXY = returnOrigin && (!userLocation || userInBagan) ? project(returnOrigin[0], returnOrigin[1]) : null;
 
   const userXY = userLocation && userInBagan ? project(userLocation.lat, userLocation.lng) : null;
-  const accuracyPx = userLocation && userInBagan ? Math.min(80, Math.max(10, (userLocation.accuracy / metersPerBaseUnit()) * view.zoom)) : 0;
+  const accuracyPx = userLocation && userInBagan ? Math.min(80, Math.max(10, (userLocation.accuracy / 111320) * camera.scale)) : 0;
+
+  // Render unselected pins first, selected pin last so it is always on top
+  const orderedPlaces = places.filter(p => p.id !== selected);
+  if (selectedPlace && selectedPlace.id !== hotel.id && places.some(p => p.id === selectedPlace.id)) {
+    orderedPlaces.push(selectedPlace);
+  }
 
   return (
     <div className={fullscreen ? 'offline-map-shell offline-map-shell-full' : 'offline-map-shell'}>
-      <div className="offline-map-stage">
+      <div ref={stageRef} className="offline-map-stage">
         <svg
           ref={svgRef}
-          viewBox={`0 0 ${W} ${H}`}
-          preserveAspectRatio="xMidYMid slice"
+          viewBox={`0 0 ${w} ${h}`}
           className="offline-svg"
           role="img"
           aria-label="Offline Bagan map"
@@ -376,20 +447,20 @@ export default function OfflineMap({
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
         >
-          <rect x={0} y={0} width={W} height={H} fill="#ebe6d8" />
+          <rect x={0} y={0} width={w} height={h} fill="#ebe6d8" />
 
           {/* Subtle coordinate grid */}
           {[21.13, 21.15, 21.17, 21.19, 21.21].map(lat => {
             const [, y] = project(lat, 94.88);
-            return <line key={`lat-${lat}`} x1={0} y1={y} x2={W} y2={y} stroke="#ded8c7" strokeWidth={1} />;
+            return <line key={`lat-${lat}`} x1={0} y1={y} x2={w} y2={y} stroke="#ded8c7" strokeWidth={1} />;
           })}
           {[94.85, 94.87, 94.89, 94.91, 94.93, 94.95].map(lng => {
             const [x] = project(21.17, lng);
-            return <line key={`lng-${lng}`} x1={x} y1={0} x2={x} y2={H} stroke="#ded8c7" strokeWidth={1} />;
+            return <line key={`lng-${lng}`} x1={x} y1={0} x2={x} y2={h} stroke="#ded8c7" strokeWidth={1} />;
           })}
 
           {/* Schematic Irrawaddy River */}
-          <path d={riverPath} fill="none" stroke="#b9d4dd" strokeWidth={Math.max(18, 22 * view.zoom)} strokeLinecap="round" strokeLinejoin="round" />
+          <path d={riverPath} fill="none" stroke="#b9d4dd" strokeWidth={Math.max(18, Math.min(64, (camera.scale / BASE_SCALE) * 20))} strokeLinecap="round" strokeLinejoin="round" />
           <path d={riverPath} fill="none" stroke="#9fc3d0" strokeWidth={2} strokeDasharray="6 6" />
           {(() => {
             const [rx, ry] = project(21.168, 94.849);
@@ -429,49 +500,52 @@ export default function OfflineMap({
             />
           )}
 
-          {/* Visible places */}
-          {places.map(place => {
+          {/* Visible places (nearest-pin hit testing handled in onPointerUp — zero overlapping hit traps) */}
+          {orderedPlaces.map(place => {
             const [px, py] = project(place.lat, place.lng);
             const isSelected = selected === place.id;
             return (
-              <g
+              <circle
                 key={place.id}
-                data-pin="true"
-                style={{ cursor: 'pointer' }}
-                onClick={() => { if (!gestureRef.current?.moved) onSelect(place.id); }}
-              >
-                <circle cx={px} cy={py} r={18} fill="transparent" />
-                <circle
-                  cx={px}
-                  cy={py}
-                  r={isSelected ? 9 : 6.5}
-                  fill={COLORS[place.category] || '#676f87'}
-                  stroke={isSelected ? '#18352d' : '#fff'}
-                  strokeWidth={isSelected ? 3 : 2}
-                />
-              </g>
+                cx={px}
+                cy={py}
+                r={isSelected ? 9.5 : 6.5}
+                fill={COLORS[place.category] || '#676f87'}
+                stroke={isSelected ? '#18352d' : '#fff'}
+                strokeWidth={isSelected ? 3 : 2}
+                pointerEvents="none"
+              />
             );
           })}
 
           {/* Hotel pin */}
-          <g data-pin="true" style={{ cursor: 'pointer' }} onClick={() => { if (!gestureRef.current?.moved) onSelect(hotel.id); }}>
-            <circle cx={hotelX} cy={hotelY} r={18} fill="transparent" />
+          <g pointerEvents="none">
             <circle cx={hotelX} cy={hotelY} r={9} fill="#18352d" stroke="#f6f1e7" strokeWidth={3} />
-            <rect x={hotelX - 64} y={hotelY - 34} width={128} height={20} rx={5} fill="#18352d" opacity={0.92} />
-            <text x={hotelX} y={hotelY - 20} fill="#f8f2e8" fontSize={10} fontWeight={600} textAnchor="middle">
-              {hotel.name.length > 20 ? hotel.name.slice(0, 19) + '…' : hotel.name}
-            </text>
+            {(() => {
+              const label = hotel.name.length > 20 ? hotel.name.slice(0, 19) + '…' : hotel.name;
+              const boxW = 128;
+              const bx = Math.max(8, Math.min(w - boxW - 8, hotelX - boxW / 2));
+              const by = Math.max(8, hotelY - 34);
+              return (
+                <>
+                  <rect x={bx} y={by} width={boxW} height={20} rx={5} fill="#18352d" opacity={0.92} />
+                  <text x={bx + boxW / 2} y={by + 14} fill="#f8f2e8" fontSize={10} fontWeight={600} textAnchor="middle">{label}</text>
+                </>
+              );
+            })()}
           </g>
 
-          {/* Selected place label */}
+          {/* Selected place label (clamped inside stage so never cut off on narrow iPhones) */}
           {selectedPlace && selectedPlace.id !== hotel.id && (() => {
             const [sx, sy] = project(selectedPlace.lat, selectedPlace.lng);
             const label = selectedPlace.name_mm || selectedPlace.name_en;
-            const width = Math.min(188, Math.max(78, label.length * 8 + 20));
+            const boxW = Math.min(w - 16, Math.max(84, label.length * 8.2 + 22));
+            const bx = Math.max(8, Math.min(w - boxW - 8, sx - boxW / 2));
+            const by = sy < 44 ? sy + 14 : sy - 35;
             return (
               <g pointerEvents="none">
-                <rect x={sx - width / 2} y={sy - 34} width={width} height={22} rx={5} fill="#fffdf8" stroke="#18352d" strokeWidth={1.3} />
-                <text x={sx} y={sy - 19} fill="#18352d" fontSize={11} fontWeight={600} textAnchor="middle">{label}</text>
+                <rect x={bx} y={by} width={boxW} height={22} rx={5} fill="#fffdf8" stroke="#18352d" strokeWidth={1.4} />
+                <text x={bx + boxW / 2} y={by + 15} fill="#18352d" fontSize={11} fontWeight={600} textAnchor="middle">{label}</text>
               </g>
             );
           })()}
@@ -487,16 +561,16 @@ export default function OfflineMap({
           )}
         </svg>
 
-        <div className="offline-compass" aria-hidden="true">N ↑ · {view.zoom.toFixed(1)}×</div>
+        <div className="offline-compass" aria-hidden="true">N ↑ · {(camera.scale / BASE_SCALE).toFixed(1)}×</div>
         {userLocation && !userInBagan && (
           <div className="offline-outside-badge" role="status">
             GPS ရပြီး · ပုဂံပြင်ပ (ဟိုတယ်သို့ {returnBearing} · {returnDistance?.toFixed(1)} km)
           </div>
         )}
         <div className="offline-zoom-controls" aria-label="မြေပုံချဲ့/ချုံ့">
-          <button type="button" onClick={() => zoomAt(1.4)} aria-label="ချဲ့ရန်">+</button>
-          <button type="button" onClick={() => zoomAt(1 / 1.4)} aria-label="ချုံ့ရန်">−</button>
-          <button type="button" onClick={() => setView(computeFit(fitPoints))} aria-label="အစပြန်ချိန်ရန်">⟲</button>
+          <button type="button" onClick={() => zoomAround(1.45, w / 2, h / 2)} aria-label="ချဲ့ရန်">+</button>
+          <button type="button" onClick={() => zoomAround(1 / 1.45, w / 2, h / 2)} aria-label="ချုံ့ရန်">−</button>
+          <button type="button" onClick={() => setCamera(fitCamera(currentFitPoints(), w, h))} aria-label="အစပြန်ချိန်ရန်">⟲</button>
         </div>
       </div>
 
