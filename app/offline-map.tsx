@@ -344,7 +344,7 @@ export default function OfflineMap({
     const { w, h } = sizeRef.current;
     const cam = cameraRef.current;
     let bestId: string | null = null;
-    let bestDist = 28; // max tap radius in CSS px
+    let bestDist = 34; // generous 34px touch radius for effortless 1-tap selection
 
     const [hx, hy] = projectPoint(origin[0], origin[1], cam, w, h);
     const hotelDist = Math.hypot(hx - tapX, hy - tapY);

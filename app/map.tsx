@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import 'leaflet/dist/leaflet.css';
-import { MapContainer, TileLayer, Circle, CircleMarker, Polyline, Tooltip, ZoomControl, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Circle, CircleMarker, Polyline, Tooltip, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
 
 type Point = { id: string; name_en: string; name_mm?: string; lat: number; lng: number; category: string };
 type UserLocation = { lat: number; lng: number; accuracy: number };
@@ -31,6 +31,45 @@ function ResizeMap({ fullscreen }: { fullscreen: boolean }) {
     const timer = setTimeout(() => map.invalidateSize(), 180);
     return () => clearTimeout(timer);
   }, [fullscreen, map]);
+  return null;
+}
+
+function MapTapSelect({
+  places,
+  hotel,
+  origin,
+  onSelect,
+}: {
+  places: Point[];
+  hotel: { id: string; name: string };
+  origin: [number, number];
+  onSelect: (id: string) => void;
+}) {
+  const map = useMapEvents({
+    click(e) {
+      const tapPt = map.latLngToContainerPoint(e.latlng);
+      let bestId: string | null = null;
+      let bestDist = 34; // generous 34px touch radius for effortless 1-tap selection on iPhone/Android
+
+      const hotelPt = map.latLngToContainerPoint(origin);
+      const hotelDist = tapPt.distanceTo(hotelPt);
+      if (hotelDist <= bestDist) {
+        bestDist = hotelDist;
+        bestId = hotel.id;
+      }
+
+      for (const place of places) {
+        const pt = map.latLngToContainerPoint([place.lat, place.lng]);
+        const d = tapPt.distanceTo(pt);
+        if (d < bestDist) {
+          bestDist = d;
+          bestId = place.id;
+        }
+      }
+
+      if (bestId) onSelect(bestId);
+    },
+  });
   return null;
 }
 
@@ -109,6 +148,8 @@ export default function BaganMap({
 }) {
   const line = route.length ? [origin, ...route.map(p => [p.lat, p.lng] as [number, number])] : [];
   if (roundTrip) line.push(origin);
+  const selectedPlace = places.find(p => p.id === selected);
+
   return (
     <MapContainer
       bounds={line}
@@ -118,11 +159,14 @@ export default function BaganMap({
       dragging
       doubleClickZoom
       zoomControl={false}
+      attributionControl={false}
+      tapTolerance={24}
       className="map-canvas"
       aria-label="Bagan map"
     >
       <ZoomControl position="bottomright" />
       <ResizeMap fullscreen={fullscreen} />
+      <MapTapSelect places={places} hotel={hotel} origin={origin} onSelect={onSelect} />
       <FollowLocation location={userLocation} tick={locationCenterTick} />
       <CenterBagan origin={origin} route={route} tick={baganCenterTick} />
       <FocusPlace target={focusTarget} />
@@ -136,44 +180,60 @@ export default function BaganMap({
           <Circle
             center={[userLocation.lat, userLocation.lng]}
             radius={userLocation.accuracy}
+            interactive={false}
             pathOptions={{ color: '#2673c7', weight: 1, fillColor: '#2673c7', fillOpacity: 0.12 }}
           />
           <CircleMarker
             center={[userLocation.lat, userLocation.lng]}
             radius={8}
+            interactive={false}
             pathOptions={{ color: '#fff', weight: 3, fillColor: '#2673c7', fillOpacity: 1 }}
           >
             <Tooltip permanent direction="top">ကျွန်ုပ်၏တည်နေရာ</Tooltip>
           </CircleMarker>
         </>
       )}
-      {filter === 'all' && line.length > 1 && <Polyline positions={line} pathOptions={{ color: '#d58245', weight: 4, opacity: 0.9 }} />}
+      {filter === 'all' && line.length > 1 && <Polyline positions={line} interactive={false} pathOptions={{ color: '#d58245', weight: 4, opacity: 0.9 }} />}
       <CircleMarker
         center={origin}
-        eventHandlers={{ click: () => onSelect(hotel.id) }}
-        radius={9}
+        interactive={false}
+        radius={9.5}
         pathOptions={{ color: '#f6f1e7', weight: 3, fillColor: '#18352d', fillOpacity: 1 }}
       >
         <Tooltip permanent direction="top">{hotel.name}</Tooltip>
       </CircleMarker>
       {places.map(place => (
         <CircleMarker
-          key={`${place.id}-${selected === place.id ? 'selected' : 'normal'}`}
+          key={place.id}
           center={[place.lat, place.lng]}
-          radius={selected === place.id ? 11 : 7}
+          interactive={false}
+          radius={8}
           pathOptions={{
-            color: selected === place.id ? '#18352d' : '#fff',
-            weight: selected === place.id ? 4 : 2,
+            color: '#fff',
+            weight: 2,
             fillColor: colors[place.category] || '#676f87',
             fillOpacity: 1,
           }}
-          eventHandlers={{ click: () => onSelect(place.id) }}
+        />
+      ))}
+      {selectedPlace && (
+        <CircleMarker
+          key={`selected-${selectedPlace.id}`}
+          center={[selectedPlace.lat, selectedPlace.lng]}
+          interactive={false}
+          radius={11.5}
+          pathOptions={{
+            color: '#18352d',
+            weight: 3.5,
+            fillColor: colors[selectedPlace.category] || '#676f87',
+            fillOpacity: 1,
+          }}
         >
-          <Tooltip permanent={selected === place.id} direction="top">
-            {place.name_mm || place.name_en} · {categoryLabels[place.category] || 'နေရာ'}
+          <Tooltip permanent direction="top">
+            {selectedPlace.name_mm || selectedPlace.name_en} · {categoryLabels[selectedPlace.category] || 'နေရာ'}
           </Tooltip>
         </CircleMarker>
-      ))}
+      )}
     </MapContainer>
   );
 }

@@ -18,7 +18,8 @@ body{font-family:'Noto Sans Myanmar','Myanmar Text','Plus Jakarta Sans',Arial,sa
 .source-details summary{cursor:pointer}
 .source-details a{display:inline-block;margin:8px 8px 0 0}
 .route-card h2{font-size:20px;line-height:1.35}
-.app-header{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#18352d;color:#f8f2e8;padding:16px clamp(20px,4vw,48px)}
+html{background:#18352d}
+.app-header{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#18352d;color:#f8f2e8;padding:calc(16px + env(safe-area-inset-top, 0px)) clamp(20px,4vw,48px) 16px}
 .app-header h1{font:600 20px/1.5 'Noto Sans Myanmar','Myanmar Text',sans-serif;margin:0}
 .app-header span{font-size:12px;line-height:1.6;color:#d5e2d8}
 .warning-banner{background:#fdece6;color:#7f2314;border-bottom:1px solid #efc2b4;border-left:4px solid #c24124;padding:11px clamp(16px,4vw,48px);font-size:12px;line-height:1.8}
@@ -105,8 +106,9 @@ body{font-family:'Noto Sans Myanmar','Myanmar Text','Plus Jakarta Sans',Arial,sa
 .map-filter button{display:inline-flex;align-items:center;gap:5px}
 .category-dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #fff;flex:none}
 .map-empty{position:absolute;z-index:3;top:112px;left:12px;right:12px;max-width:280px;padding:10px 12px;border-radius:8px;background:#fffdf8;color:#53645e;box-shadow:0 2px 12px #18352d22;font-size:12px}
-.map-wrap{scroll-margin-top:12px}
-.map-caption{max-width:calc(100% - 56px)}
+.map-wrap{position:relative;display:flex;flex-direction:column;scroll-margin-top:12px}
+.map-canvas{flex:1}
+.map-caption{position:static;max-width:none;width:100%;padding:8px 14px;border-top:1px solid #d9d3c8}
 .map-wrap-offline{display:flex;flex-direction:column;gap:10px;padding-top:12px;min-height:0}
 .map-wrap-offline .map-filter{position:static;margin:0 12px;max-width:calc(100% - 24px)}
 .map-wrap-offline .location-control{position:static;margin:0 12px;pointer-events:auto}
@@ -191,7 +193,7 @@ footer .powered-by {
   }
 }
 @media(max-width:600px){
-  .app-header{display:block;padding:12px 16px}
+  .app-header{display:block;padding:calc(14px + env(safe-area-inset-top, 0px)) 16px 12px}
   .app-header h1{font-size:18px}
   .app-header span{display:block;font-size:11px;margin-top:2px}
   .controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 16px}

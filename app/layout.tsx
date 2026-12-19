@@ -16,10 +16,10 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: 'Bagan Guide',
-    statusBarStyle: 'default',
+    statusBarStyle: 'black-translucent',
   },
 };
-export const viewport: Viewport = { themeColor: '#18352d', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#18352d', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="my"><body>{children}<Analytics /></body></html>;
 }
