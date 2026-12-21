@@ -2,7 +2,6 @@
 import dynamic from 'next/dynamic';
 import data from '../data/bagan.json';
 import { RegisterSW } from './register-sw';
-import Itinerary from './itinerary';
 import OfflineMap from './offline-map';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { maxRoadStops, travelModes, travelTime } from './road-route';
@@ -35,7 +34,6 @@ const restaurantDirectory = [
   {name:'Mahar Bagan Restaurant', area:'ပုဂံမြို့သစ် · Khayee လမ်း', mapQuery:'Mahar Bagan Restaurant Bagan Myanmar'},
   {name:'Queen Restaurant', area:'ညောင်ဦးနှင့် ပုဂံဟောင်းကြား · Wetkyi-Inn', mapQuery:'Queen Restaurant Bagan Myanmar'},
 ];
-const icons: Record<string, string> = { temple:'⌁', viewpoint:'◉', restaurant:'⌂', hotel:'▣', ebike_hub:'⚡' };
 const routeTitles: Record<string, string> = {
   heritage_morning: 'ရှေးဟောင်းဘုရားများ မနက်ခရီးစဉ်',
   sunset_south: 'တောင်ပိုင်းဘုရားများ ညနေခရီးစဉ်',
@@ -223,11 +221,12 @@ export default function Guide() {
   const visible = personal ? categoryPlaces : searchMatches;
   const nearby = useMemo(() => {
     const origin = personal ? tripStart : userLocation ?? hotel;
-    const results = visible.filter(place => place.id !== (personal ? tripStart.id : hotelId))
+    const results = visible
+      .filter(place => place.id !== (personal ? tripStart.id : hotelId) && (filter !== 'all' || place.category !== 'hotel'))
       .map(place => ({place, distance: km([origin.lat, origin.lng], [place.lat, place.lng])}))
       .sort((a,b) => a.distance - b.distance);
     return personal ? results.filter(result => result.distance <= radiusKm) : results.slice(0,6);
-  }, [visible, personal, tripStart, userLocation, hotel, hotelId, radiusKm]);
+  }, [visible, personal, tripStart, userLocation, hotel, hotelId, radiusKm, filter]);
   const mapPlaces = (personal ? [tripStart, ...nearby.map(result => result.place)] : visible)
     .filter(place => place.id !== hotelId);
   const mapRoute = personal ? noRoute : routePlaces;
@@ -322,7 +321,7 @@ export default function Guide() {
     ? directionsTo(selected, tripStart)
     : `https://www.google.com/maps/dir/?api=1&origin=${hotel.lat},${hotel.lng}&destination=${selected.lat},${selected.lng}&travelmode=bicycling`;
   return <main>
-    <header className="app-header"><h1>ပုဂံခရီးလမ်းညွှန်</h1><span>တက်ရောက်ခွင့်ရှိသောဘုရားများသာ တက်ပါ · ဝင်ခွင့်ကို ရောက်ရှိချိန် စစ်ဆေးပါ</span></header>
+    <header className="app-header"><h1>ပုဂံခရီးလမ်းညွှန်</h1><span>တက်ရောက်ခွင့်ရှိသောဘုရားများသာ တက်ပါ</span></header>
     <div className="warning-banner" role="alert"><strong>⚠️ သတိပေးချက် —</strong> ည ၇:၀၀ နာရီနောက်ပိုင်း တစ်ယောက်တည်း အပြင်မသွားပါနှင့်။ လုံခြုံရေးအရ အန္တရာယ်ရှိနိုင်သောကြောင့် လမ်းမီးမရှိသော နေရာများနှင့် သဲလမ်းများကို ရှောင်၍ မမှောင်မီ ဟိုတယ်သို့ ပြန်ပါ။</div>
     <RegisterSW />
     {!online && <div className="offline-banner" role="status">အင်တာနက်မရှိပါ။ Offline မြေပုံ၊ ဟိုတယ်ပြန်ဦးတည်ချက်၊ နေရာမှတ်စုနှင့် ခရီးစဉ်ကို ဆက်သုံးနိုင်သည်။</div>}
@@ -333,20 +332,23 @@ export default function Guide() {
           <button type="button" className={personal?'active':''} aria-pressed={personal} onClick={openPersonalTrip}>ကိုယ်ပိုင်ခရီးစဉ်</button>
         </div>
       </div>
-      <div className="hotel-control">
-        <label htmlFor="hotel">{personal ? 'ပြန်မည့်ဟိုတယ်' : 'စတင်မည့်နေရာ'}</label>
-        <select id="hotel" value={hotelId} onChange={e => setHotelId(e.target.value)}>{data.hotels.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}</select>
-        <a className="block text-xs underline mt-2" href={returnLink} target="_blank" rel="noreferrer">ဟိုတယ်သို့ လမ်းညွှန် ↗</a>
-      </div>
       {personal ? <div className="trip-start">
         <label htmlFor="trip-start">စတင်မည့်နေရာ</label>
         <select id="trip-start" value={tripStart.id} onChange={e => selectTripStart(e.target.value)}>
           {data.places.map(place => <option key={place.id} value={place.id}>{place.name_mm || place.name_en}{place.name_mm && ` · ${place.name_en}`}</option>)}
         </select>
-      </div> : ride ? <>
-        <div className="ride-stat"><b>{loopDistance(ride)} ကီလိုမီတာ</b><span>အသွားအပြန် ခန့်မှန်းအကွာအဝေး</span></div>
-        <div className="ride-stat"><b>မိနစ် {ride.est_duration_min}</b><span>ရပ်နားချိန်ပါ ခန့်မှန်းချက်</span></div>
-      </> : <span>နေရာ {route.stops.length} ခု · ကြာချိန်မတွက်ရသေး</span>}
+        <a className="block text-xs underline mt-2" href={returnLink} target="_blank" rel="noreferrer">{hotel.name} သို့ လမ်းညွှန် ↗</a>
+      </div> : <>
+        <div className="hotel-control">
+          <label htmlFor="hotel">စတင်မည့်ဟိုတယ်</label>
+          <select id="hotel" value={hotelId} onChange={e => setHotelId(e.target.value)}>{data.hotels.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}</select>
+          <a className="block text-xs underline mt-2" href={returnLink} target="_blank" rel="noreferrer">ဟိုတယ်သို့ လမ်းညွှန် ↗</a>
+        </div>
+        {ride ? <>
+          <div className="ride-stat"><b>{loopDistance(ride)} ကီလိုမီတာ</b><span>အသွားအပြန် ခန့်မှန်းအကွာအဝေး</span></div>
+          <div className="ride-stat"><b>မိနစ် {ride.est_duration_min}</b><span>ရပ်နားချိန်ပါ ခန့်မှန်းချက်</span></div>
+        </> : <span>နေရာ {route.stops.length} ခု · ကြာချိန်မတွက်ရသေး</span>}
+      </>}
     </section>
     <section className="place-search" aria-label="နေရာရှာဖွေရန်">
       <label htmlFor="place-query">နေရာရှာရန်</label>
@@ -388,6 +390,10 @@ export default function Guide() {
         <button className="calculate-route" type="button" disabled={!online || tripStops.length > maxRoadStops || currentRoad?.status === 'loading'} onClick={calculateRoadRoute}>
           {currentRoad?.status === 'loading' ? 'တွက်နေသည်…' : roadRoute ? 'ပြန်တွက်ရန်' : 'လမ်းကြောင်းဖော်ရန်'}
         </button>
+        <button className="trip-fit-toggle" type="button" aria-pressed={showWholeTrip} onClick={() => {
+          setFocusTarget(undefined);
+          setShowWholeTrip(value => !value);
+        }}>{showWholeTrip ? 'အနီးပတ်ဝန်းကျင်ပြန်ကြည့်' : 'ခရီးစဉ်တစ်ခုလုံး ကြည့်ရန်'}</button>
       </div>
       <div className="road-status" role="status">
         {roadRoute && <p className="road-summary"><strong>လမ်းအတိုင်း {roadRoute.distanceKm.toFixed(1)} km</strong><span>ခန့်မှန်း {travelTime(roadRoute.durationSeconds)}</span></p>}
@@ -420,12 +426,13 @@ export default function Guide() {
           })}</ol>
           </>}
       </section> : <>
-        <div className="section-label"><span>၁ / ခရီးလမ်းကြောင်းရွေးရန်</span><small>မျဉ်းဖြောင့် အသွားအပြန်</small></div>
-        {data.ebike_routes.map(r => <article className={'route-card '+(r.id===routeId?'chosen':'')} key={r.id} onClick={()=>selectRoute(r.id)}><div><p className="route-kind">{r.period==='morning'?'မနက်ပိုင်း':'ညနေပိုင်း'}</p><h2>{routeTitle(r.id, r.title)}</h2><p>{routeNote(r.id, r.terrain_note)}</p></div><strong>{loopDistance(r)} <small>ကီလိုမီတာ</small></strong></article>)}
-        <h2 className="mt-5 mb-2 font-bold">အခြားခရီးစဉ်များ</h2>
-        {data.reference_routes.map((r,i)=><button key={r.id} className={'route-card w-full text-left text-sm '+(r.id===routeId?'chosen':'')} onClick={()=>{selectRoute(r.id);setSelectedId(r.stops[0].place_id)}}>{i+1}. {routeTitle(r.id, r.title)} · နေရာ {r.stops.length} ခု</button>)}
+        <div className="section-label"><span>{routeTitle(route.id, route.title)}</span><small>နေရာ {route.stops.length} ခု</small></div>
+        {ride && <p className="route-summary-note">{routeNote(ride.id, ride.terrain_note)}</p>}
+        <div className="inline-stop-list">{route.stops.map((s,i)=>{const p=data.places.find(x=>x.id===s.place_id)!; return <button key={i} type="button" onClick={()=>showPlaceDetails(s.place_id)} className={selectedId===s.place_id?'selected':''}><em>{visited.includes(p.id)?'✓':String(i+1).padStart(2,'0')}</em><span>{p.name_mm || p.name_en}</span><i>→</i></button>})}</div>
+        <h2 className="mt-5 mb-2 font-bold text-sm">အခြားခရီးစဉ်များ</h2>
+        {data.reference_routes.map((r,i)=><button key={r.id} type="button" className={'route-card w-full text-left text-sm '+(r.id===routeId?'chosen':'')} onClick={()=>{selectRoute(r.id);setSelectedId(r.stops[0].place_id)}}>{i+1}. {routeTitle(r.id, r.title)} · နေရာ {r.stops.length} ခု</button>)}
       </>}
-      <div className="safety"><b>မထွက်ခင် စစ်ရန်</b><p>ဘရိတ်၊ မီး၊ ဘက်ထရီ စစ်ပါ။ အငှားe-bikeများ ပြန်အပ်ချိန် စစ်ဆေးပါ။ ညနေနေဝင်ပြီးနောက် မီးမရှိသော သဲလမ်းများကို ရှောင်ပါ။ ဘေးကင်းရေးသာ အဓိကပါ။</p></div>
+      <div className="safety"><b>မထွက်ခင် စစ်ရန်</b><p>ဘရိတ်၊ မီး၊ ဘက်ထရီနှင့် အငှား E-bike ပြန်အပ်ချိန် စစ်ဆေးပါ။</p></div>
     </div>
     <div className={[online ? 'map-wrap' : 'map-wrap map-wrap-offline', mapFullscreen ? 'map-wrap-fullscreen' : ''].filter(Boolean).join(' ')}>
       <div className="map-filter">{categories.map(f=><button key={f.id} className={filter===f.id?'active':''} onClick={()=>chooseCategory(f.id)} aria-pressed={filter===f.id}>{categoryColors[f.id] && <span className="category-dot" style={{backgroundColor:categoryColors[f.id]}} />}{f.label}</button>)}</div>
@@ -433,10 +440,6 @@ export default function Guide() {
         <button type="button" onClick={toggleLocation} aria-pressed={locating}>{locating ? '● တည်နေရာ · ပိတ်ရန်' : '◎ ကျွန်ုပ်၏တည်နေရာ'}</button>
         {userLocation && <button type="button" onClick={()=>{setFocusTarget(undefined);setLocationCenterTick(t=>t+1)}}>◎ ကျွန်ုပ်နေရာ</button>}
         {userLocation && <button type="button" onClick={()=>{setFocusTarget(undefined);setBaganCenterTick(t=>t+1)}}>⌂ ပုဂံသို့</button>}
-        {personal && tripStops.length > 0 && <button type="button" aria-pressed={showWholeTrip} onClick={()=>{
-          setFocusTarget(undefined);
-          setShowWholeTrip(value=>!value);
-        }}>ခရီးစဉ်တစ်ခုလုံး ကြည့်ရန်</button>}
         <button type="button" className="fullscreen-toggle" onClick={()=>setMapFullscreen(v=>!v)} aria-pressed={mapFullscreen}>{mapFullscreen ? '✕ ပိတ်ရန်' : '⛶ အပြည့်ကြည့်ရန်'}</button>
         {locationMessage && <span role="status">{locationMessage}</span>}
         {userLocation && !locationMessage && <span role="status">GPS ±{Math.round(userLocation.accuracy)}m · ဟိုတယ်မှ {km([userLocation.lat,userLocation.lng],[hotel.lat,hotel.lng]).toFixed(1)} km</span>}
@@ -446,7 +449,7 @@ export default function Guide() {
       {selected && <div className="fullscreen-selected-bar"><span><strong>{selected.name_mm || selected.name_en}</strong><small>{selected.name_en} · ဟိုတယ်မှ {km([selected.lat,selected.lng],[hotel.lat,hotel.lng]).toFixed(1)} km</small></span><button type="button" onClick={()=>{setMapFullscreen(false);requestAnimationFrame(()=>document.querySelector('.drawer')?.scrollIntoView({block:'start',behavior:'smooth'}))}}>အသေးစိတ်</button></div>}
       <p className="map-caption"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · လမ်းအခြေအနေကို ဒေသခံများထံ စစ်ဆေးပါ။</p>
     </div>
-    <aside className="drawer">{selected && <><div className="drawer-top"><span className="place-icon">{icons[selected.category]}</span>{selected.verified && <span className="badge verified">စစ်ဆေးပြီး</span>}</div><p className="eyebrow">{selected.zone.replace('_',' ')} · {selected.category==='temple'?'ဘုရား':selected.category==='hotel'?'ဟိုတယ်':selected.category==='restaurant'?'စားသောက်ဆိုင်':'နေရာ'}</p><h2>{selected.name_mm || selected.name_en}</h2><div className="place-actions">
+    <aside className="drawer">{selected && <>{selected.verified && <div className="drawer-top"><span className="badge verified">စစ်ဆေးပြီး</span></div>}<p className="eyebrow">{selected.zone.replace('_',' ')} · {selected.category==='temple'?'ဘုရား':selected.category==='hotel'?'ဟိုတယ်':selected.category==='restaurant'?'စားသောက်ဆိုင်':'နေရာ'}</p><h2>{selected.name_mm || selected.name_en}</h2><div className="place-actions">
       {personal && <>
         <button type="button" className="favorite-button" onClick={()=>toggleTripStop(selected.id)} aria-pressed={tripIds.includes(selected.id)}>{tripIds.includes(selected.id) ? '✓ သွားမယ့်စာရင်းထဲ ထည့်ပြီး' : '+ သွားမယ့်စာရင်းထဲ ထည့်ရန်'}</button>
         {selected.id !== tripStart.id && <button type="button" className="favorite-button" onClick={()=>{
@@ -465,16 +468,11 @@ export default function Guide() {
       {selected.history_review && <p className="text-xs text-amber-800">သမိုင်းအချက်အလက် ထပ်စစ်ရန်</p>}
       {selected.history_sources.some(url => !url.includes('raw.githubusercontent.com')) && <details className="source-details"><summary>ကိုးကားချက်များ</summary>{selected.history_sources.filter(url => !url.includes('raw.githubusercontent.com')).map((url,i)=><a key={url} className="underline mr-2" href={url} target="_blank" rel="noreferrer">ရင်းမြစ် {i+1} ↗</a>)}</details>}
     </section> : selected.category==='temple' && <p lang="my">သမိုင်းအချက်အလက် စစ်ဆေးဆဲ</p>}
-    {selected.website && <a className="underline text-sm" href={selected.website} target="_blank" rel="noreferrer">ဟိုတယ်ဝက်ဘ်ဆိုက် ↗</a>}<dl><div><dt>သွားရန်အချိန်</dt><dd>{timeLabels[selected.best_time] || 'ရောက်မှ စစ်ဆေးပါ'}</dd></div><div><dt>ဘုရားပေါ်</dt><dd className="no">{selected.category==='temple' ? 'မတက်ပါနှင့်' : '—'}</dd></div></dl><div className="etiquette"><b>မသွားမှီ သိထားရန်</b><p>{selected.category==='temple' ? 'ဝင်ခွင့်၊ ထွက်ခွင့်နှင့် အတွင်းဝင်ခွင့်ကို အတည်မပြုရသေးပါ။ ရောက်မှ စစ်ဆေးပါ။ ပခုံးနှင့် ဒူးဖုံးပြီး သတ်မှတ်နေရာတွင် ဖိနပ်၊ ခြေအိတ်ချွတ်ပါ။' : 'ဝင်ခွင့်၊ ဖွင့်ချိန်နှင့် ဈေးနှုန်းကို ရောက်မှ စစ်ဆေးပါ။'}</p></div><a className="directions" href={selected.id===hotelId ? returnLink : mapsLink} target="_blank" rel="noreferrer">{selected.id===hotelId ? 'ဟိုတယ်သို့ လမ်းညွှန်' : 'Google Maps လမ်းညွှန်'} ↗</a>{!selected.source.includes('raw.githubusercontent.com') && <p className="verified-date"><a className="underline" href={selected.source} target="_blank" rel="noreferrer">မြေပုံရင်းမြစ် ↗</a></p>}</>}</aside></section>
-    <div className="px-6 pt-6"><label htmlFor="temple">ဘုရားမှတ်စု ရွေးရန်</label>
-    <select className="max-w-full" id="temple" value={selected.category==='temple'?selected.id:''} onChange={e=>{setSelectedId(e.target.value);document.querySelector('.drawer')?.scrollIntoView({block:'start'})}}>
-    <option value="" disabled>ဘုရားရွေးရန်</option>{data.places.filter(p=>p.category==='temple').map(p=><option key={p.id} value={p.id}>{p.name_mm} · {p.name_en}{p.history_mm?'':' (စစ်ဆေးဆဲ)'}</option>)}</select></div>
-    {!personal && <><section className="stops"><div className="section-label"><span>၂ / {routeTitle(route.id, route.title)}</span><small>နေရာတစ်ခုရွေးပြီး အသေးစိတ်ကြည့်ရန်</small></div><div className="stop-list">{route.stops.map((s,i)=>{const p=data.places.find(x=>x.id===s.place_id)!; return <button key={i} onClick={()=>setSelectedId(s.place_id)} className={selectedId===s.place_id?'selected':''}><em>{visited.includes(p.id)?'✓':String(i+1).padStart(2,'0')}</em><span><b>{p.name_mm || p.name_en}</b><small>{visited.includes(p.id)?'သွားပြီး':s.note}</small></span><i>→</i></button>})}</div></section>
-    <Itinerary hotelName={hotel.name} visited={visited} onToggleVisited={toggleVisited} onSelect={id=>{setSelectedId(id);document.querySelector('.drawer')?.scrollIntoView({block:'start',behavior:'smooth'})}} /></>}
-    <section className="restaurant-directory"><h2>စားသောက်ဆိုင်များ</h2><p>နေရာအမည်များကို လမ်းညွှန်စာရင်းအဖြစ်သာ အသုံးပြုပါ။ ဖွင့်မဖွင့်၊ တည်နေရာနှင့် ဈေးနှုန်းကို မသွားမှီ စစ်ဆေးပါ။</p><div>{restaurantDirectory.map(item=><article key={item.name}><strong>{item.name}</strong><span>{item.area}</span><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.mapQuery)}`} target="_blank" rel="noreferrer">တည်နေရာကြည့်ရန် (Google Maps) ↗</a></article>)}</div></section>
-    <section className="rates"><div><p className="eyebrow">ခန့်မှန်းနှုန်း</p><h2>သွားလာရေးအချက်အလက်</h2><p>အောက်ပါနှုန်းများမှာ ခန့်မှန်းချက်ဖြစ်ပြီး ဆိုင်တွင် ပြန်မေးရန်လိုပါသည်။</p></div><div className="rate-table">{data.transport_rates.map(r=><div key={r.mode}><b>{r.mode==='ebike'?'E-bike':r.mode==='horse_cart'?'မြင်းလှည်း':'ကား'}</b><span>{r.price_mmk_approx ? `${r.price_mmk_approx.toLocaleString()}${'price_mmk_max_approx' in r ? `–${r.price_mmk_max_approx?.toLocaleString()}` : ' မှစ'} ကျပ်` : 'ဈေးနှုန်း မသိရသေး'}</span><small>{r.verified ? `စစ်ဆေးပြီး ${r.verified_date}` : 'ခန့်မှန်းနှုန်း · ဆိုင်တွင်စစ်ဆေးပါ'}</small></div>)}</div></section>
+    {selected.website && <a className="underline text-sm" href={selected.website} target="_blank" rel="noreferrer">ဟိုတယ်ဝက်ဘ်ဆိုက် ↗</a>}<dl><div><dt>သွားရန်အချိန်</dt><dd>{timeLabels[selected.best_time] || 'ရောက်မှ စစ်ဆေးပါ'}</dd></div><div><dt>ဘုရားပေါ်</dt><dd className="no">{selected.category==='temple' ? 'မတက်ပါနှင့်' : '—'}</dd></div></dl><div className="etiquette"><b>မသွားမှီ သိထားရန်</b><p>{selected.category==='temple' ? 'ပခုံးနှင့် ဒူးဖုံးပြီး သတ်မှတ်နေရာတွင် ဖိနပ်၊ ခြေအိတ်ချွတ်ပါ။ ဝင်ခွင့်ကို ရောက်မှ စစ်ဆေးပါ။' : 'ဖွင့်ချိန်နှင့် ဈေးနှုန်းကို ရောက်မှ စစ်ဆေးပါ။'}</p></div><a className="directions" href={selected.id===hotelId ? returnLink : mapsLink} target="_blank" rel="noreferrer">{selected.id===hotelId ? 'ဟိုတယ်သို့ လမ်းညွှန်' : 'Google Maps လမ်းညွှန်'} ↗</a>{!selected.source.includes('raw.githubusercontent.com') && <p className="verified-date"><a className="underline" href={selected.source} target="_blank" rel="noreferrer">မြေပုံရင်းမြစ် ↗</a></p>}</>}</aside></section>
+    <section className="restaurant-directory"><h2>စားသောက်ဆိုင်များ</h2><p>ဖွင့်ချိန်နှင့် ဈေးနှုန်းကို မသွားမှီ စစ်ဆေးပါ။</p><div>{restaurantDirectory.map(item=><article key={item.name}><strong>{item.name}</strong><span>{item.area}</span><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.mapQuery)}`} target="_blank" rel="noreferrer">တည်နေရာကြည့်ရန် (Google Maps) ↗</a></article>)}</div></section>
+    <section className="rates"><div><p className="eyebrow">ခန့်မှန်းနှုန်း</p><h2>သွားလာရေးအချက်အလက်</h2><p>အောက်ပါနှုန်းများမှာ ခန့်မှန်းချက်ဖြစ်ပြီး ဆိုင်တွင် ပြန်မေးရန်လိုပါသည်။</p></div><div className="rate-table">{data.transport_rates.map(r=><div key={r.mode}><b>{r.mode==='ebike'?'E-bike':r.mode==='horse_cart'?'မြင်းလှည်း':'ကား'}</b><span>{r.price_mmk_approx ? `${r.price_mmk_approx.toLocaleString()}${'price_mmk_max_approx' in r ? `–${r.price_mmk_max_approx?.toLocaleString()}` : ' မှစ'} ကျပ်` : 'ဈေးနှုန်း မသိရသေး'}</span></div>)}</div></section>
     <footer>
-      <p>ပုဂံခရီးလမ်းညွှန် · ဒေတာရက်စွဲ {data.meta.data_version} · ဝင်ခွင့်၊ လမ်းအခြေအနေနှင့် ဈေးနှုန်းကို ရောက်ရှိချိန်တွင် စစ်ဆေးပါ။</p>
+      <p>ပုဂံခရီးလမ်းညွှန် · ဒေတာရက်စွဲ {data.meta.data_version}</p>
       <p className="powered-by" lang="en">
         <span>Powered by</span>{' '}
         <strong>Hlaing Min Kyaw</strong>{' '}

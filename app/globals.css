@@ -74,8 +74,10 @@ html{background:#18352d}
 .road-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
 .road-controls h2{font-size:14px;font-weight:700}
 .road-modes{display:flex;flex-wrap:wrap;gap:4px}
-.road-modes button,.calculate-route{border:1px solid #b9c4b9;border-radius:7px;padding:7px 10px;font-size:12px;min-height:40px}
+.road-modes button,.calculate-route,.trip-fit-toggle{border:1px solid #b9c4b9;border-radius:7px;padding:7px 10px;font-size:12px;min-height:40px}
 .road-modes button[aria-pressed="true"]{background:#eee6f4;border-color:#694092;color:#502c79;font-weight:700}
+.trip-fit-toggle{background:#fffdf8;color:#18352d}
+.trip-fit-toggle[aria-pressed="true"]{background:#dce8db;border-color:#18352d;font-weight:600}
 .calculate-route{background:#694092;border-color:#694092;color:#fff;font-weight:700}
 .calculate-route:disabled{opacity:.55}
 .road-status p{margin:8px 0 0;font-size:12px;color:#526961}
@@ -85,37 +87,15 @@ html{background:#18352d}
 .offline-trip-stop-marker circle{fill:#6b3991;stroke:#fff;stroke-width:2px}
 .offline-trip-stop-marker text{fill:#fff;font-size:13px;font-weight:700}
 .favorite-button[aria-pressed="true"]{background:#efe6d4}
+.route-summary-note{margin:-8px 0 14px;font-size:12px;line-height:1.7;color:#526961}
+.inline-stop-list{display:grid;border-top:1px solid #d8d2c8;margin-bottom:8px}
+.inline-stop-list button{border:0;border-bottom:1px solid #d8d2c8;background:transparent;padding:10px 6px;display:flex;align-items:center;gap:10px;text-align:left;color:#18352d;font-size:13px;min-height:42px}
+.inline-stop-list button:hover,.inline-stop-list button.selected{background:#f0eadc}
+.inline-stop-list em{font:11px 'DM Mono',monospace;font-style:normal;color:#b0603e;min-width:20px}
+.inline-stop-list span{flex:1}
+.inline-stop-list i{font-style:normal;color:#75817c}
+.rate-table>div{grid-template-columns:1fr 1.5fr}
 .restaurant-directory{padding:30px clamp(20px,4vw,48px);background:#fffdf8}
-.itinerary{padding:30px clamp(20px,4vw,48px);border-bottom:1px solid #d9d3c8}
-.itinerary-heading{display:flex;justify-content:space-between;gap:16px;align-items:center}
-.itinerary-heading h2{font-size:21px;margin:0 0 5px}
-.itinerary-heading p{font-size:12px;color:#61726b;margin:0}
-.day-switch{display:flex;gap:4px;flex-shrink:0}
-.day-switch button{border:1px solid #b9c4b9;background:transparent;color:#18352d;border-radius:6px;padding:8px 12px}
-.day-switch button.active{background:#18352d;color:white}
-.rest-toggle{display:flex;align-items:center;gap:8px;margin:16px 0;text-transform:none;letter-spacing:0;font:inherit;font-size:12px}
-.itinerary-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.itinerary-day{background:#fffdf8;border:1px solid #ded7ca;border-radius:8px;padding:16px}
-.itinerary-day h3{font-size:15px;line-height:1.5;margin:0 0 12px}
-.itinerary-day>p{font-size:12px;font-weight:600;color:#9d553a;margin:12px 0 6px}
-.itinerary-places{display:grid;gap:5px}
-.itinerary-place{display:grid;gap:4px;border-bottom:1px solid #eee8dd;padding:8px 0}
-.itinerary-place button{border:0;background:transparent;text-align:left;color:#18352d;font-size:12px}
-.itinerary-place .itinerary-name{text-decoration:underline;padding:0}
-.itinerary-place.skipped .itinerary-name{text-decoration:line-through;color:#89958f}
-.itinerary-actions{display:flex;flex-wrap:wrap;gap:4px}
-.itinerary-actions button{border:1px solid #ded7ca;border-radius:5px;padding:5px 7px;font-size:11px;min-height:30px}
-.itinerary-actions button:disabled{opacity:.35}
-.itinerary-actions button[aria-pressed="true"]{background:#e7efe5}
-.replacement-note{font-size:10px;color:#9d553a}
-.replacement-picker{display:grid;gap:5px;padding:8px;background:#f4f1e9;border-radius:6px}
-.replacement-picker label{margin:0;font-size:10px}
-.replacement-picker select{width:100%;min-width:0;font-size:12px;padding:7px;border:1px solid #b9c4b9;border-radius:5px;background:#fff}
-.replacement-picker small{font-size:10px;color:#61726b}
-.empty-period{font-size:11px;color:#7b8982;padding:8px 0}
-.rest-note{background:#e7efe5;border-radius:6px;padding:10px;font-size:11px;line-height:1.6;margin-top:12px}
-@media(max-width:900px){.itinerary-days{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.itinerary-heading{display:block}.day-switch{margin-top:14px}.itinerary-days{grid-template-columns:1fr}}
 .restaurant-directory h2{font-size:21px;margin:0 0 6px}
 .restaurant-directory>p{font-size:12px;color:#61726b;line-height:1.8;margin:0 0 16px}
 .restaurant-directory>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -238,7 +218,7 @@ footer .powered-by {
   .controls>div:first-child{grid-column:1/-1}
   .controls>.hotel-control,.controls>.trip-start{grid-column:1/-1}
   .trip-mode .segmented{display:inline-flex;flex-wrap:wrap}
-  .controls select,.replacement-picker select,#temple{width:100%;min-width:0;font-size:16px;min-height:40px}
+  .controls select{width:100%;min-width:0;font-size:16px;min-height:40px}
   .segmented{width:max-content;max-width:100%}
   .segmented button{padding:8px 12px;min-height:38px;white-space:nowrap}
   .ride-stat{padding-left:10px}
@@ -257,9 +237,6 @@ footer .powered-by {
   .nearby-list button{min-height:40px}
   .favorite-button{min-height:40px;padding:8px 12px}
   .plan-actions button{min-height:38px;min-width:38px}
-  .day-switch button{min-height:40px;padding:8px 14px}
-  .itinerary-actions{gap:6px}
-  .itinerary-actions button{min-height:38px;padding:6px 10px;font-size:12px}
   .section-label{gap:10px}
   .section-label small{font-size:9px;text-align:right}
   .route-card{padding:14px 0}
