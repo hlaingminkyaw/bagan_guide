@@ -93,7 +93,16 @@ html{background:#18352d}
 .road-status p{margin:0;font-size:12px;line-height:1.65;color:#526961}
 .road-summary{display:flex;flex-wrap:wrap;gap:4px 14px}
 .road-summary strong{color:#18352d}
+.along-route-box{margin:0 0 14px;padding:10px 12px;border:1px solid #dcd5c7;border-radius:10px;background:#faf5eb}
+.along-route-box strong{display:block;font-size:12px;color:#18352d;margin-bottom:8px}
+.along-route-list{display:flex;flex-wrap:wrap;gap:6px}
+.along-route-list .nearby-chip{min-height:38px}
+.along-route-list .nearby-chip.is-selected{border-color:#18352d;background:#e4eee7}
+.along-route-list .nearby-chip-add{min-width:38px}
 .map-canvas .trip-stop-marker{display:grid;place-items:center;pointer-events:none;border:2px solid #fff;border-radius:50%;background:#18352d;color:#fff;font-size:13px;font-weight:700}
+.map-canvas .map-route-label{pointer-events:none;background:transparent;border:0}
+.map-canvas .map-route-label span{display:inline-block;white-space:nowrap;padding:2px 7px;border-radius:6px;background:rgba(255,253,248,.94);border:1px solid rgba(24,53,45,.28);color:#18352d;font-family:'Noto Sans Myanmar',system-ui,sans-serif;font-size:11px;font-weight:600;line-height:1.45;box-shadow:0 1px 4px rgba(18,35,30,.14)}
+.map-canvas .map-route-label.is-stop span{background:#18352d;border-color:#fffdf8;color:#f8f2e8}
 .offline-trip-stop-marker circle{fill:#18352d;stroke:#fff;stroke-width:2px}
 .offline-trip-stop-marker text{fill:#fff;font-size:13px;font-weight:700}
 .route-summary-note{margin:-6px 0 14px;font-size:12px;line-height:1.75;color:#526961}

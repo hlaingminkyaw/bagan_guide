@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import 'leaflet/dist/leaflet.css';
 import { divIcon } from 'leaflet';
 import { MapContainer, TileLayer, Circle, CircleMarker, Marker, Polyline, Tooltip, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
@@ -127,10 +127,99 @@ function FitCategory({ filter, places }: { filter: string; places: Point[] }) {
   return null;
 }
 
+function escapeHtml(text: string) {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function RoutePlaceLabels({
+  tripStops,
+  alongRoutePlaces,
+  selectedId,
+  selectedPoint,
+  hotelId,
+  origin,
+}: {
+  tripStops: Point[];
+  alongRoutePlaces: Point[];
+  selectedId?: string;
+  selectedPoint?: [number, number];
+  hotelId: string;
+  origin: [number, number];
+}) {
+  const [viewTick, setViewTick] = useState(0);
+  const map = useMapEvents({
+    zoomend() { setViewTick(t => t + 1); },
+    moveend() { setViewTick(t => t + 1); },
+  });
+
+  const visibleLabels = useMemo(() => {
+    const candidates: { place: Point; label: string; isStop: boolean }[] = [];
+    const seen = new Set<string>();
+    tripStops.forEach((place, idx) => {
+      if (place.id === selectedId || place.id === hotelId || seen.has(place.id)) return;
+      seen.add(place.id);
+      candidates.push({ place, label: `${idx + 1}. ${place.name_mm || place.name_en}`, isStop: true });
+    });
+    alongRoutePlaces.forEach(place => {
+      if (place.id === selectedId || place.id === hotelId || seen.has(place.id)) return;
+      seen.add(place.id);
+      candidates.push({ place, label: place.name_mm || place.name_en, isStop: false });
+    });
+    if (candidates.length === 0) return [];
+
+    type Box = { x1: number; y1: number; x2: number; y2: number };
+    const occupied: Box[] = [];
+    const addBlocked = (latlng: [number, number], halfW: number, topH: number, botH: number) => {
+      const pt = map.latLngToContainerPoint(latlng);
+      occupied.push({ x1: pt.x - halfW, y1: pt.y - topH, x2: pt.x + halfW, y2: pt.y + botH });
+    };
+    addBlocked(origin, 72, 36, 12);
+    if (selectedPoint) addBlocked(selectedPoint, 88, 42, 14);
+
+    const overlaps = (a: Box, b: Box) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
+    const placed: { id: string; position: [number, number]; icon: ReturnType<typeof divIcon> }[] = [];
+
+    for (const item of candidates) {
+      const pt = map.latLngToContainerPoint([item.place.lat, item.place.lng]);
+      const shortLabel = item.label.length > 18 ? item.label.slice(0, 17) + '…' : item.label;
+      const w = Math.max(54, Math.min(156, shortLabel.length * 7.2 + 16));
+      const h = 21;
+      const box: Box = {
+        x1: pt.x + 12,
+        y1: pt.y - h / 2,
+        x2: pt.x + 12 + w,
+        y2: pt.y + h / 2,
+      };
+      if (occupied.some(o => overlaps(o, box))) continue;
+      occupied.push({ x1: box.x1 - 4, y1: box.y1 - 3, x2: box.x2 + 4, y2: box.y2 + 3 });
+      placed.push({
+        id: `${item.isStop ? 'stop' : 'along'}-${item.place.id}`,
+        position: [item.place.lat, item.place.lng],
+        icon: divIcon({
+          className: item.isStop ? 'map-route-label is-stop' : 'map-route-label',
+          html: `<span>${escapeHtml(shortLabel)}</span>`,
+          iconSize: [0, 0],
+          iconAnchor: [-12, 10],
+        }),
+      });
+    }
+    return placed;
+  }, [map, tripStops, alongRoutePlaces, selectedId, selectedPoint, hotelId, origin, viewTick]);
+
+  return (
+    <>
+      {visibleLabels.map(item => (
+        <Marker key={item.id} position={item.position} icon={item.icon} interactive={false} keyboard={false} />
+      ))}
+    </>
+  );
+}
+
 export default function BaganMap({
   places,
   route,
   tripStops,
+  alongRoutePlaces = [],
   roadLines,
   areaBounds,
   selected,
@@ -150,6 +239,7 @@ export default function BaganMap({
   places: Point[];
   route: Point[];
   tripStops: Point[];
+  alongRoutePlaces?: Point[];
   roadLines?: RoutePoint[][];
   areaBounds?: [number, number][];
   selected?: string;
@@ -166,6 +256,7 @@ export default function BaganMap({
   if (roundTrip) line.push(origin);
   const selectablePlaces = [...places, ...tripStops];
   const selectedPlace = selectablePlaces.find(p => p.id === selected);
+  const alongIds = useMemo(() => new Set(alongRoutePlaces.map(p => p.id)), [alongRoutePlaces]);
   const stopIcons = useMemo(() => tripStops.map((_, index) => divIcon({
     className: 'trip-stop-marker',
     html: String(index + 1),
@@ -229,20 +320,33 @@ export default function BaganMap({
       >
         <Tooltip permanent direction="top">{hotel.name}</Tooltip>
       </CircleMarker>
-      {places.map(place => (
-        <CircleMarker
-          key={place.id}
-          center={[place.lat, place.lng]}
-          interactive={false}
-          radius={8}
-          pathOptions={{
-            color: '#fff',
-            weight: 2,
-            fillColor: colors[place.category] || '#676f87',
-            fillOpacity: 1,
-          }}
+      {places.map(place => {
+        const isAlong = alongIds.has(place.id);
+        return (
+          <CircleMarker
+            key={place.id}
+            center={[place.lat, place.lng]}
+            interactive={false}
+            radius={isAlong ? 9 : 8}
+            pathOptions={{
+              color: isAlong ? '#fffdf8' : '#fff',
+              weight: isAlong ? 2.5 : 2,
+              fillColor: colors[place.category] || '#676f87',
+              fillOpacity: 1,
+            }}
+          />
+        );
+      })}
+      {(tripStops.length > 0 || alongRoutePlaces.length > 0) && (
+        <RoutePlaceLabels
+          tripStops={tripStops}
+          alongRoutePlaces={alongRoutePlaces}
+          selectedId={selected}
+          selectedPoint={selectedPlace ? [selectedPlace.lat, selectedPlace.lng] : undefined}
+          hotelId={hotel.id}
+          origin={origin}
         />
-      ))}
+      )}
       {selectedPlace && (
         <CircleMarker
           key={`selected-${selectedPlace.id}`}

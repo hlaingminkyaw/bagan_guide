@@ -112,6 +112,7 @@ export default function OfflineMap({
   places,
   route,
   tripStops,
+  alongRoutePlaces = [],
   roadLines,
   areaBounds,
   selected,
@@ -130,6 +131,7 @@ export default function OfflineMap({
   places: Point[];
   route: Point[];
   tripStops: Point[];
+  alongRoutePlaces?: Point[];
   roadLines?: RoutePoint[][];
   areaBounds?: [number, number][];
   selected?: string;
@@ -558,6 +560,48 @@ export default function OfflineMap({
               <text x={x} y={y} textAnchor="middle" dominantBaseline="central">{index + 1}</text>
             </g>;
           })}
+
+          {/* Non-overlapping labels for trip stops & intermediate places along the road route */}
+          {(tripStops.length > 0 || alongRoutePlaces.length > 0) && (() => {
+            type Box = { x1: number; y1: number; x2: number; y2: number };
+            const occupied: Box[] = [
+              { x1: hotelX - 70, y1: hotelY - 38, x2: hotelX + 70, y2: hotelY + 12 },
+            ];
+            if (selectedPlace && selectedPlace.id !== hotel.id) {
+              const [sx, sy] = project(selectedPlace.lat, selectedPlace.lng);
+              occupied.push({ x1: sx - 80, y1: sy - 40, x2: sx + 80, y2: sy + 16 });
+            }
+            const overlaps = (a: Box, b: Box) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
+            const items: { id: string; place: Point; text: string; isStop: boolean }[] = [];
+            const seen = new Set<string>();
+            tripStops.forEach((p, i) => {
+              if (p.id === selected || p.id === hotel.id || seen.has(p.id)) return;
+              seen.add(p.id);
+              items.push({ id: `s-${p.id}`, place: p, text: `${i + 1}. ${p.name_mm || p.name_en}`, isStop: true });
+            });
+            alongRoutePlaces.forEach(p => {
+              if (p.id === selected || p.id === hotel.id || seen.has(p.id)) return;
+              seen.add(p.id);
+              items.push({ id: `a-${p.id}`, place: p, text: p.name_mm || p.name_en, isStop: false });
+            });
+            return items.map(item => {
+              const [px, py] = project(item.place.lat, item.place.lng);
+              if (px < 10 || px > w - 30 || py < 14 || py > h - 14) return null;
+              const label = item.text.length > 16 ? item.text.slice(0, 15) + '…' : item.text;
+              const boxW = Math.min(140, Math.max(54, label.length * 7.2 + 14));
+              const bx = Math.max(6, Math.min(w - boxW - 6, px + 14));
+              const by = Math.max(6, Math.min(h - 24, py - 10));
+              const box: Box = { x1: bx, y1: by, x2: bx + boxW, y2: by + 19 };
+              if (occupied.some(o => overlaps(o, box))) return null;
+              occupied.push({ x1: box.x1 - 3, y1: box.y1 - 3, x2: box.x2 + 3, y2: box.y2 + 3 });
+              return (
+                <g key={item.id} pointerEvents="none">
+                  <rect x={bx} y={by} width={boxW} height={19} rx={5} fill={item.isStop ? '#18352d' : '#fffdf8'} fillOpacity={0.94} stroke={item.isStop ? '#fffdf8' : '#18352d'} strokeOpacity={item.isStop ? 0.85 : 0.35} strokeWidth={1} />
+                  <text x={bx + boxW / 2} y={by + 13} fill={item.isStop ? '#f8f2e8' : '#18352d'} fontSize={10} fontWeight={600} textAnchor="middle">{label}</text>
+                </g>
+              );
+            });
+          })()}
 
           {/* Selected place label (clamped inside stage so never cut off on narrow iPhones) */}
           {selectedPlace && selectedPlace.id !== hotel.id && (() => {
