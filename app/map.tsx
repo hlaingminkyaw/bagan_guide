@@ -1,7 +1,9 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import 'leaflet/dist/leaflet.css';
-import { MapContainer, TileLayer, Circle, CircleMarker, Polyline, Tooltip, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
+import { divIcon } from 'leaflet';
+import { MapContainer, TileLayer, Circle, CircleMarker, Marker, Polyline, Tooltip, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
+import type { RoutePoint } from './road-route';
 
 type Point = { id: string; name_en: string; name_mm?: string; lat: number; lng: number; category: string };
 type UserLocation = { lat: number; lng: number; accuracy: number };
@@ -84,16 +86,24 @@ function FollowLocation({ location, tick }: { location?: UserLocation; tick: num
   return null;
 }
 
-function CenterBagan({ origin, route, tick }: { origin: [number, number]; route: Point[]; tick: number }) {
+function CenterBagan({ origin, route, tick, areaBounds }: { origin: [number, number]; route: Point[]; tick: number; areaBounds?: [number, number][] }) {
   const map = useMap();
   const lastTick = useRef(0);
   useEffect(() => {
     if (!tick || tick === lastTick.current) return;
     lastTick.current = tick;
-    const pts: [number, number][] = [origin, ...route.map(p => [p.lat, p.lng] as [number, number])];
+    const pts = areaBounds ?? [origin, ...route.map(p => [p.lat, p.lng] as [number, number])];
     if (pts.length > 1) map.fitBounds(pts, { padding: [45, 70], maxZoom: 14 });
     else map.setView(origin, 14);
-  }, [origin, route, tick, map]);
+  }, [origin, route, tick, areaBounds, map]);
+  return null;
+}
+
+function FitMapBounds({ bounds }: { bounds: [number, number][] }) {
+  const map = useMap();
+  useEffect(() => {
+    map.fitBounds(bounds, { padding: [24, 48], maxZoom: 15, animate: false });
+  }, [bounds, map]);
   return null;
 }
 
@@ -120,6 +130,9 @@ function FitCategory({ filter, places }: { filter: string; places: Point[] }) {
 export default function BaganMap({
   places,
   route,
+  tripStops,
+  roadLines,
+  areaBounds,
   selected,
   onSelect,
   origin,
@@ -136,6 +149,9 @@ export default function BaganMap({
   roundTrip: boolean;
   places: Point[];
   route: Point[];
+  tripStops: Point[];
+  roadLines?: RoutePoint[][];
+  areaBounds?: [number, number][];
   selected?: string;
   onSelect: (id: string) => void;
   origin: [number, number];
@@ -148,11 +164,18 @@ export default function BaganMap({
 }) {
   const line = route.length ? [origin, ...route.map(p => [p.lat, p.lng] as [number, number])] : [];
   if (roundTrip) line.push(origin);
-  const selectedPlace = places.find(p => p.id === selected);
+  const selectablePlaces = [...places, ...tripStops];
+  const selectedPlace = selectablePlaces.find(p => p.id === selected);
+  const stopIcons = useMemo(() => tripStops.map((_, index) => divIcon({
+    className: 'trip-stop-marker',
+    html: String(index + 1),
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+  })), [tripStops]);
 
   return (
     <MapContainer
-      bounds={line}
+      bounds={areaBounds ?? line}
       boundsOptions={{ padding: [45, 70], maxZoom: 14 }}
       scrollWheelZoom
       touchZoom
@@ -166,11 +189,11 @@ export default function BaganMap({
     >
       <ZoomControl position="bottomright" />
       <ResizeMap fullscreen={fullscreen} />
-      <MapTapSelect places={places} hotel={hotel} origin={origin} onSelect={onSelect} />
+      <MapTapSelect places={selectablePlaces} hotel={hotel} origin={origin} onSelect={onSelect} />
       <FollowLocation location={userLocation} tick={locationCenterTick} />
-      <CenterBagan origin={origin} route={route} tick={baganCenterTick} />
+      <CenterBagan origin={origin} route={route} tick={baganCenterTick} areaBounds={areaBounds} />
       <FocusPlace target={focusTarget} />
-      <FitCategory filter={filter} places={places} />
+      {areaBounds ? <FitMapBounds bounds={areaBounds} /> : <FitCategory filter={filter} places={places} />}
       <TileLayer
         attribution='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -194,6 +217,10 @@ export default function BaganMap({
         </>
       )}
       {filter === 'all' && line.length > 1 && <Polyline positions={line} interactive={false} pathOptions={{ color: '#d58245', weight: 4, opacity: 0.9 }} />}
+      {roadLines && roadLines.length > 0 && <>
+        <Polyline positions={roadLines} interactive={false} pathOptions={{ color: '#fffdf8', weight: 9 }} />
+        <Polyline positions={roadLines} interactive={false} pathOptions={{ className: 'road-route-line', color: '#694092', weight: 5 }} />
+      </>}
       <CircleMarker
         center={origin}
         interactive={false}
@@ -234,6 +261,9 @@ export default function BaganMap({
           </Tooltip>
         </CircleMarker>
       )}
+      {tripStops.map((place, index) => (
+        <Marker key={place.id} position={[place.lat, place.lng]} icon={stopIcons[index]} interactive={false} keyboard={false} />
+      ))}
     </MapContainer>
   );
 }

@@ -46,7 +46,10 @@ html{background:#18352d}
 .search-results small{display:block;color:#718078;font-size:11px}
 .search-results p{padding:12px;margin:0;font-size:13px}
 .nearby{padding:12px clamp(20px,4vw,48px);border-bottom:1px solid #d9d3c8;background:#f6f1e7}
-.nearby-title{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.nearby-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.nearby-title>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.nearby-title .segmented{flex-shrink:0}
+.nearby-title .segmented button{white-space:nowrap}
 .nearby-title strong{font-size:13px}
 .nearby-title small{font-size:10px;color:#61726b}
 .nearby-list{display:flex;gap:8px;overflow-x:auto;padding-bottom:3px}
@@ -55,6 +58,33 @@ html{background:#18352d}
 .nearby-empty{font-size:12px;color:#61726b}
 .favorite-button{border:1px solid #ad875b;background:#fffaf0;color:#6b4f24;border-radius:6px;padding:7px 10px;font-size:12px;margin:0 0 12px}
 .place-actions{display:flex;flex-wrap:wrap;gap:6px}
+.trip-start{min-width:0}
+.trip-start select{max-width:100%;width:clamp(220px,26vw,350px)}
+.personal-plan h2{margin:0 0 12px;font-size:16px;font-weight:700}
+.personal-plan p{font-size:13px;line-height:1.7;color:#526961}
+.personal-plan ol{margin:0;padding-inline-start:22px;list-style:decimal}
+.personal-plan li{padding:10px 0;border-top:1px solid #d9d3c8}
+.plan-place{display:block;text-align:left;font-size:14px;font-weight:700}
+.plan-leg{display:block;color:#526961;font-size:11px;margin-top:4px}
+.personal-plan a{display:inline-block;margin-top:4px;text-decoration:underline;font-size:12px}
+.plan-actions{display:flex;gap:6px;margin-top:8px}
+.plan-actions button{padding:4px 9px;border:1px solid #b9c4b9;border-radius:5px;font-size:12px}
+.plan-actions button:disabled{opacity:.45}
+.road-panel{padding:14px clamp(20px,4vw,48px);border-bottom:1px solid #d9d3c8;background:#fffdf8}
+.road-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+.road-controls h2{font-size:14px;font-weight:700}
+.road-modes{display:flex;flex-wrap:wrap;gap:4px}
+.road-modes button,.calculate-route{border:1px solid #b9c4b9;border-radius:7px;padding:7px 10px;font-size:12px;min-height:40px}
+.road-modes button[aria-pressed="true"]{background:#eee6f4;border-color:#694092;color:#502c79;font-weight:700}
+.calculate-route{background:#694092;border-color:#694092;color:#fff;font-weight:700}
+.calculate-route:disabled{opacity:.55}
+.road-status p{margin:8px 0 0;font-size:12px;color:#526961}
+.road-summary{display:flex;flex-wrap:wrap;gap:4px 14px}
+.road-summary strong{color:#502c79}
+.map-canvas .trip-stop-marker{display:grid;place-items:center;pointer-events:none;border:2px solid #fff;border-radius:50%;background:#6b3991;color:#fff;font-size:13px;font-weight:700}
+.offline-trip-stop-marker circle{fill:#6b3991;stroke:#fff;stroke-width:2px}
+.offline-trip-stop-marker text{fill:#fff;font-size:13px;font-weight:700}
+.favorite-button[aria-pressed="true"]{background:#efe6d4}
 .restaurant-directory{padding:30px clamp(20px,4vw,48px);background:#fffdf8}
 .itinerary{padding:30px clamp(20px,4vw,48px);border-bottom:1px solid #d9d3c8}
 .itinerary-heading{display:flex;justify-content:space-between;gap:16px;align-items:center}
@@ -199,11 +229,15 @@ footer .powered-by {
   .controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 16px}
   .place-search{padding:10px 16px;gap:8px}
   .nearby{padding:10px 16px}
+  .road-panel{padding:12px 16px}
+  .road-controls h2{flex-basis:100%}
   .place-search label{display:none}
   .place-search input{font-size:16px;min-height:42px}
   .search-results{left:16px;right:16px}
   .search-results button{min-height:44px}
   .controls>div:first-child{grid-column:1/-1}
+  .controls>.hotel-control,.controls>.trip-start{grid-column:1/-1}
+  .trip-mode .segmented{display:inline-flex;flex-wrap:wrap}
   .controls select,.replacement-picker select,#temple{width:100%;min-width:0;font-size:16px;min-height:40px}
   .segmented{width:max-content;max-width:100%}
   .segmented button{padding:8px 12px;min-height:38px;white-space:nowrap}
@@ -222,6 +256,7 @@ footer .powered-by {
   .map-filter button{font-size:12px;padding:7px 11px;min-height:38px}
   .nearby-list button{min-height:40px}
   .favorite-button{min-height:40px;padding:8px 12px}
+  .plan-actions button{min-height:38px;min-width:38px}
   .day-switch button{min-height:40px;padding:8px 14px}
   .itinerary-actions{gap:6px}
   .itinerary-actions button{min-height:38px;padding:6px 10px;font-size:12px}

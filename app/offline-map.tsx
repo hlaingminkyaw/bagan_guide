@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import type { RoutePoint } from './road-route';
 
 type Point = { id: string; name_en: string; name_mm?: string; lat: number; lng: number; category: string };
 type UserLocation = { lat: number; lng: number; accuracy: number };
@@ -110,6 +111,9 @@ export default function OfflineMap({
   roundTrip,
   places,
   route,
+  tripStops,
+  roadLines,
+  areaBounds,
   selected,
   onSelect,
   origin,
@@ -125,6 +129,9 @@ export default function OfflineMap({
   roundTrip: boolean;
   places: Point[];
   route: Point[];
+  tripStops: Point[];
+  roadLines?: RoutePoint[][];
+  areaBounds?: [number, number][];
   selected?: string;
   onSelect: (id: string) => void;
   origin: [number, number];
@@ -144,6 +151,7 @@ export default function OfflineMap({
   const userInBagan = userLocation ? haversineKm([userLocation.lat, userLocation.lng], origin) <= 25 : false;
 
   function currentFitPoints(): [number, number][] {
+    if (areaBounds) return areaBounds;
     const pts: [number, number][] = [origin];
     if (filter === 'all' && route.length) {
       route.forEach(p => pts.push([p.lat, p.lng]));
@@ -183,7 +191,7 @@ export default function OfflineMap({
     const { w, h } = sizeRef.current;
     setCamera(fitCamera(currentFitPoints(), w, h));
     didInitialFit.current = true;
-  }, [hotel.id, routeId, filter, baganCenterTick]);
+  }, [hotel.id, routeId, filter, areaBounds, baganCenterTick]);
 
   // One-time refit once real ResizeObserver width is known on mount
   const didResizeFit = useRef(false);
@@ -353,7 +361,7 @@ export default function OfflineMap({
       bestId = hotel.id;
     }
 
-    for (const place of places) {
+    for (const place of [...places, ...tripStops]) {
       const [px, py] = projectPoint(place.lat, place.lng, cam, w, h);
       const d = Math.hypot(px - tapX, py - tapY);
       if (d < bestDist) {
@@ -411,9 +419,13 @@ export default function OfflineMap({
   const routeCoords: [number, number][] = route.length ? [origin, ...route.map(p => [p.lat, p.lng] as [number, number])] : [];
   if (roundTrip && routeCoords.length) routeCoords.push(origin);
   const routePolyline = routeCoords.map(([lat, lng]) => project(lat, lng).map(n => n.toFixed(1)).join(',')).join(' ');
+  const roadPath = roadLines?.map(points => points.map(([lat, lng], index) => {
+    const [x, y] = project(lat, lng);
+    return `${index ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ')).join(' ');
 
   const [hotelX, hotelY] = project(origin[0], origin[1]);
-  const selectedPlace = places.find(p => p.id === selected) || route.find(p => p.id === selected);
+  const selectedPlace = places.find(p => p.id === selected) || route.find(p => p.id === selected) || tripStops.find(p => p.id === selected);
   const returnOrigin: [number, number] | null = userLocation
     ? [userLocation.lat, userLocation.lng]
     : selectedPlace && selectedPlace.id !== hotel.id
@@ -485,6 +497,10 @@ export default function OfflineMap({
           {filter === 'all' && routeCoords.length > 1 && (
             <polyline points={routePolyline} fill="none" stroke="#d58245" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" opacity={0.92} />
           )}
+          {roadPath && <g fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none">
+            <path d={roadPath} stroke="#fffdf8" strokeWidth={8} />
+            <path d={roadPath} className="road-route-line" stroke="#694092" strokeWidth={5} />
+          </g>}
 
           {/* Return-to-hotel dashed straight-line bearing */}
           {returnFromXY && (
@@ -535,6 +551,14 @@ export default function OfflineMap({
             })()}
           </g>
 
+          {tripStops.map((place, index) => {
+            const [x, y] = project(place.lat, place.lng);
+            return <g key={place.id} className="offline-trip-stop-marker" pointerEvents="none">
+              <circle cx={x} cy={y} r={13} />
+              <text x={x} y={y} textAnchor="middle" dominantBaseline="central">{index + 1}</text>
+            </g>;
+          })}
+
           {/* Selected place label (clamped inside stage so never cut off on narrow iPhones) */}
           {selectedPlace && selectedPlace.id !== hotel.id && (() => {
             const [sx, sy] = project(selectedPlace.lat, selectedPlace.lng);
@@ -584,7 +608,7 @@ export default function OfflineMap({
               </span>
             )}
           </div>
-          <p className="offline-route-line">{route.map(p => p.name_mm || p.name_en).join(' → ')}</p>
+          {route.length > 0 && <p className="offline-route-line">{route.map(p => p.name_mm || p.name_en).join(' → ')}</p>}
           <small>
             ဟိုတယ် GPS: {origin[0].toFixed(5)}, {origin[1].toFixed(5)}
             {userLocation && ` · လက်ရှိ GPS: ${userLocation.lat.toFixed(5)}, ${userLocation.lng.toFixed(5)} (±${Math.round(userLocation.accuracy)}m)`}

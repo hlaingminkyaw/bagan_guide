@@ -5,9 +5,25 @@ import { RegisterSW } from './register-sw';
 import Itinerary from './itinerary';
 import OfflineMap from './offline-map';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { maxRoadStops, travelModes, travelTime } from './road-route';
+import type { RoadRoute, TravelMode } from './road-route';
 
 const BaganMap = dynamic(() => import('./map'), { ssr: false, loading: () => <div className="map-loading">မြေပုံ ဖွင့်နေသည်…</div> });
 type Category = 'all'|'temple'|'viewpoint'|'restaurant'|'hotel'|'ebike_hub'|'landmark'|'favorites';
+type Place = typeof data.places[number];
+type RoadRequest =
+  | { key: string; status: 'loading' }
+  | { key: string; status: 'ready'; route: RoadRoute }
+  | { key: string; status: 'error'; code: string };
+const roadErrors: Record<string, string> = {
+  'no-route': 'ဒီသွားလာပုံအတွက် လမ်းကြောင်း မတွေ့ပါ။ တခြားသွားလာပုံကို ရွေးပြီး စမ်းကြည့်ပါ။',
+  busy: 'လမ်းကြောင်းဝန်ဆောင်မှု အလုပ်များနေပါတယ်။ ခဏစောင့်ပြီး ပြန်တွက်ပါ။',
+  unavailable: 'လမ်းကြောင်း မတွက်နိုင်သေးပါ။ ခဏနေမှ ပြန်စမ်းပါ။',
+};
+const placesById = new Map(data.places.map(place => [place.id, place]));
+const noRoute: Place[] = [];
+const personalTripKey = 'bagan-personal-trip';
+const personalStartKey = 'bagan-personal-start';
 const categories: {id:Category; label:string}[] = [
   {id:'all',label:'အားလုံး'}, {id:'temple',label:'ဘုရား'}, {id:'viewpoint',label:'ရှုခင်း'},
   {id:'restaurant',label:'စားသောက်ဆိုင်'}, {id:'hotel',label:'ဟိုတယ်'},
@@ -40,6 +56,12 @@ function routeTitle(id: string, title: string) { return routeTitles[id] || title
 function routeNote(id: string, note: string) { return routeNotes[id] || note; }
 const timeLabels: Record<string,string> = {'Check with reception':'ဧည့်ကြိုကောင်တာမှာ မေးရန်',Daylight:'နေ့ခင်းဘက်', 'Late afternoon':'ညနေပိုင်း',Morning:'မနက်ပိုင်း','Early morning':'မနက်စောစော',Sunset:'နေဝင်ချိန်','Sunrise or dusk':'နေထွက်ချိန် သို့မဟုတ် ညနေစောင်း'};
 function km(a:[number,number], b:[number,number]) { const r=6371, dLat=(b[0]-a[0])*Math.PI/180, dLng=(b[1]-a[1])*Math.PI/180; const x=Math.sin(dLat/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLng/2)**2; return 2*r*Math.atan2(Math.sqrt(x),Math.sqrt(1-x)); }
+function directionsTo(destination: Place, origin?: { lat: number; lng: number }) {
+  const start = origin && (origin.lat !== destination.lat || origin.lng !== destination.lng)
+    ? `&origin=${origin.lat},${origin.lng}`
+    : '';
+  return `https://www.google.com/maps/dir/?api=1&destination=${destination.lat},${destination.lng}${start}`;
+}
 export default function Guide() {
   const [hotelId, setHotelId] = useState(data.meta.default_hotel_id); const [routeId, setRouteId] = useState(data.ebike_routes[0].id); const [selectedId, setSelectedId] = useState('ananda'); const [filter, setFilter] = useState<Category>('all');
   const [query, setQuery] = useState('');
@@ -55,9 +77,28 @@ export default function Guide() {
   const gotFirstLock = useRef(false);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [visited, setVisited] = useState<string[]>([]);
+  const [personal, setPersonal] = useState(false);
+  const [startId, setStartId] = useState<string>();
+  const [radiusKm, setRadiusKm] = useState(2);
+  const [tripIds, setTripIds] = useState<string[]>([]);
+  const [showWholeTrip, setShowWholeTrip] = useState(false);
+  const [travelMode, setTravelMode] = useState<TravelMode>('auto');
+  const [roadRequest, setRoadRequest] = useState<RoadRequest>();
+  const roadController = useRef<AbortController | null>(null);
+  useEffect(() => () => roadController.current?.abort(), []);
   useEffect(() => {
     try { setFavorites(JSON.parse(localStorage.getItem('bagan-favorites') || '[]')); } catch { setFavorites([]); }
     try { setVisited(JSON.parse(localStorage.getItem('bagan-visited') || '[]')); } catch { setVisited([]); }
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(personalTripKey) || '[]');
+      if (Array.isArray(saved)) {
+        setTripIds(Array.from(new Set(saved.filter((id): id is string => typeof id === 'string' && placesById.has(id)))));
+      }
+    } catch {}
+    try {
+      const savedStart = localStorage.getItem(personalStartKey);
+      if (savedStart && placesById.has(savedStart)) setStartId(savedStart);
+    } catch {}
   }, []);
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -150,16 +191,113 @@ export default function Guide() {
   }
   const hotel = data.hotels.find(h => h.id === hotelId)!; const ride = data.ebike_routes.find(r => r.id === routeId); const route = ride ?? data.reference_routes.find(r=>r.id===routeId)!;
   const routePlaces = useMemo(() => route.stops.map(s => data.places.find(p => p.id === s.place_id)!).filter(Boolean), [route]);
-  const selected = data.places.find(p => p.id === selectedId) || routePlaces[0];
-  const visible = useMemo(() => data.places.filter(p => {
-    const matchesCategory = filter === 'all' || (filter === 'favorites' ? favorites.includes(p.id) : p.category === filter);
-    const matchesQuery = `${p.name_mm || ''} ${p.name_en}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
-    return matchesCategory && matchesQuery;
-  }), [filter, favorites, query]);
+  const selected = placesById.get(selectedId) || routePlaces[0];
+  const tripStart = placesById.get(startId ?? hotelId)!;
+  const tripStops = useMemo(() => tripIds.map(id => placesById.get(id)!), [tripIds]);
+  const roadKey = JSON.stringify([travelMode, tripStart.id, ...tripIds]);
+  const currentRoad = personal && roadRequest?.key === roadKey ? roadRequest : undefined;
+  const roadRoute = currentRoad?.status === 'ready' ? currentRoad.route : undefined;
+  const roadLines = useMemo(() => roadRoute?.legs.map(leg => leg.points).filter(points => points.length > 1), [roadRoute]);
+  const areaBounds = useMemo<[number, number][] | undefined>(() => {
+    if (!personal) return;
+    const latOffset = radiusKm * 180 / (6371 * Math.PI);
+    const lngOffset = latOffset / Math.cos(tripStart.lat * Math.PI / 180);
+    return [
+      [tripStart.lat - latOffset, tripStart.lng - lngOffset],
+      [tripStart.lat + latOffset, tripStart.lng + lngOffset],
+    ];
+  }, [personal, radiusKm, tripStart]);
+  const mapBounds = useMemo<[number, number][] | undefined>(() => {
+    if (personal && showWholeTrip && tripStops.length) {
+      const stops = [tripStart, ...tripStops].map(place => [place.lat, place.lng] as [number, number]);
+      return roadLines ? stops.concat(roadLines.flat()) : stops;
+    }
+    return areaBounds;
+  }, [personal, showWholeTrip, tripStops, tripStart, areaBounds, roadLines]);
+  const categoryPlaces = useMemo(() => data.places.filter(p =>
+    filter === 'all' || (filter === 'favorites' ? favorites.includes(p.id) : p.category === filter)
+  ), [filter, favorites]);
+  const searchMatches = (personal ? data.places : categoryPlaces).filter(p =>
+    `${p.name_mm || ''} ${p.name_en}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())
+  );
+  const visible = personal ? categoryPlaces : searchMatches;
   const nearby = useMemo(() => {
-    const origin: [number,number] = userLocation ? [userLocation.lat,userLocation.lng] : [hotel.lat,hotel.lng];
-    return visible.filter(p=>p.id!==hotelId).map(place=>({place,distance:km(origin,[place.lat,place.lng])})).sort((a,b)=>a.distance-b.distance).slice(0,6);
-  }, [visible, userLocation, hotel, hotelId]);
+    const origin = personal ? tripStart : userLocation ?? hotel;
+    const results = visible.filter(place => place.id !== (personal ? tripStart.id : hotelId))
+      .map(place => ({place, distance: km([origin.lat, origin.lng], [place.lat, place.lng])}))
+      .sort((a,b) => a.distance - b.distance);
+    return personal ? results.filter(result => result.distance <= radiusKm) : results.slice(0,6);
+  }, [visible, personal, tripStart, userLocation, hotel, hotelId, radiusKm]);
+  const mapPlaces = (personal ? [tripStart, ...nearby.map(result => result.place)] : visible)
+    .filter(place => place.id !== hotelId);
+  const mapRoute = personal ? noRoute : routePlaces;
+  function selectRoute(id: string) {
+    if (personal) setFocusTarget(undefined);
+    setPersonal(false);
+    setRouteId(id);
+  }
+  function selectTripStart(id: string) {
+    setStartId(id);
+    try { localStorage.setItem(personalStartKey, id); } catch {}
+    setSelectedId(id);
+    setFilter('all');
+    setQuery('');
+    setFocusTarget(undefined);
+    setShowWholeTrip(false);
+  }
+  function selectMapPlace(id: string) {
+    if (personal && !tripIds.includes(id)) selectTripStart(id);
+    else setSelectedId(id);
+  }
+  function openPersonalTrip() {
+    if (personal) return;
+    setPersonal(true);
+    selectTripStart(tripStart.id);
+  }
+  async function calculateRoadRoute() {
+    roadController.current?.abort();
+    const controller = new AbortController();
+    roadController.current = controller;
+    setFocusTarget(undefined);
+    setShowWholeTrip(true);
+    setRoadRequest({ key: roadKey, status: 'loading' });
+
+    try {
+      const response = await fetch('/api/road-route', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: [tripStart.id, ...tripIds], mode: travelMode }),
+        signal: controller.signal,
+      });
+      if (response.ok) {
+        const route: RoadRoute = await response.json();
+        if (!controller.signal.aborted) setRoadRequest({ key: roadKey, status: 'ready', route });
+      } else {
+        const result = await response.json().catch(() => ({}));
+        if (!controller.signal.aborted) setRoadRequest({ key: roadKey, status: 'error', code: result.error });
+      }
+    } catch {
+      if (!controller.signal.aborted) setRoadRequest({ key: roadKey, status: 'error', code: 'unavailable' });
+    }
+  }
+  function saveTrip(next: string[]) {
+    setTripIds(next);
+    if (next.length === 0) setShowWholeTrip(false);
+    try { localStorage.setItem(personalTripKey, JSON.stringify(next)); } catch {}
+  }
+  function toggleTripStop(id: string) {
+    saveTrip(tripIds.includes(id) ? tripIds.filter(stopId => stopId !== id) : [...tripIds, id]);
+  }
+  function moveTripStop(index: number, offset: number) {
+    const next = [...tripIds];
+    const [id] = next.splice(index, 1);
+    next.splice(index + offset, 0, id);
+    saveTrip(next);
+  }
+  function showPlaceDetails(id: string) {
+    setSelectedId(id);
+    requestAnimationFrame(() => document.querySelector('.drawer')?.scrollIntoView({block:'nearest',behavior:'smooth'}));
+  }
   function showPlaceOnMap(id:string) {
     const place=data.places.find(item=>item.id===id);
     if (!place) return;
@@ -172,7 +310,7 @@ export default function Guide() {
     setQuery('');
     setFocusTarget(undefined);
     const first=data.places.find(place=>next==='favorites'?favorites.includes(place.id):next==='all'||place.category===next);
-    if (first && next!=='all') setSelectedId(first.id);
+    if (!personal && first && next!=='all') setSelectedId(first.id);
   }
   function loopDistance(loop: typeof data.ebike_routes[number]) {
     const points = [hotel, ...loop.stops.map(stop => data.places.find(p => p.id === stop.place_id)!), hotel];
@@ -180,34 +318,143 @@ export default function Guide() {
       total + km([points[i].lat, points[i].lng], [point.lat, point.lng]), 0).toFixed(1);
   }
   const returnLink = `https://www.google.com/maps/dir/?api=1&destination=${hotel.lat},${hotel.lng}`;
-  const mapsLink = selected ? `https://www.google.com/maps/dir/?api=1&origin=${hotel.lat},${hotel.lng}&destination=${selected.lat},${selected.lng}&travelmode=bicycling` : '#';
+  const mapsLink = personal
+    ? directionsTo(selected, tripStart)
+    : `https://www.google.com/maps/dir/?api=1&origin=${hotel.lat},${hotel.lng}&destination=${selected.lat},${selected.lng}&travelmode=bicycling`;
   return <main>
     <header className="app-header"><h1>ပုဂံခရီးလမ်းညွှန်</h1><span>တက်ရောက်ခွင့်ရှိသောဘုရားများသာ တက်ပါ · ဝင်ခွင့်ကို ရောက်ရှိချိန် စစ်ဆေးပါ</span></header>
     <div className="warning-banner" role="alert"><strong>⚠️ သတိပေးချက် —</strong> ည ၇:၀၀ နာရီနောက်ပိုင်း တစ်ယောက်တည်း အပြင်မသွားပါနှင့်။ လုံခြုံရေးအရ အန္တရာယ်ရှိနိုင်သောကြောင့် လမ်းမီးမရှိသော နေရာများနှင့် သဲလမ်းများကို ရှောင်၍ မမှောင်မီ ဟိုတယ်သို့ ပြန်ပါ။</div>
     <RegisterSW />
     {!online && <div className="offline-banner" role="status">အင်တာနက်မရှိပါ။ Offline မြေပုံ၊ ဟိုတယ်ပြန်ဦးတည်ချက်၊ နေရာမှတ်စုနှင့် ခရီးစဉ်ကို ဆက်သုံးနိုင်သည်။</div>}
-    <section className="controls"><div><label htmlFor="hotel">စတင်မည့်နေရာ</label><select id="hotel" value={hotelId} onChange={e => setHotelId(e.target.value)}>{data.hotels.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}</select><a className="block text-xs underline mt-2" href={returnLink} target="_blank" rel="noreferrer">ဟိုတယ်သို့ လမ်းညွှန် ↗</a></div><div><label>ခရီးထွက်ချိန်</label><div className="segmented">{data.ebike_routes.map(r => <button className={r.id===routeId?'active':''} key={r.id} onClick={()=>setRouteId(r.id)}>{r.period==='morning'?'မနက်ပိုင်း':'ညနေပိုင်း'}</button>)}</div></div>{ride ? <><div className="ride-stat"><b>{loopDistance(ride)} ကီလိုမီတာ</b><span>အသွားအပြန် ခန့်မှန်းအကွာအဝေး</span></div><div className="ride-stat"><b>မိနစ် {ride.est_duration_min}</b><span>ရပ်နားချိန်ပါ ခန့်မှန်းချက်</span></div></> : <span>နေရာ {route.stops.length} ခု · ကြာချိန်မတွက်ရသေး</span>}</section>
-    <section className="place-search" aria-label="နေရာရှာဖွေရန်"><label htmlFor="place-query">နေရာရှာရန်</label><input id="place-query" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="ဘုရားအမည် (မြန်မာ / English)" /><span>{visible.length} နေရာ</span>{query && <div className="search-results">{visible.slice(0,8).map(p=><button key={p.id} onClick={()=>{showPlaceOnMap(p.id);setQuery('')}}>{p.name_mm || p.name_en}<small>{p.name_en}</small></button>)}{visible.length===0 && <p>ရှာဖွေမှုနှင့် ကိုက်ညီသည့်နေရာ မရှိပါ။</p>}</div>}</section>
-    <section className="nearby" aria-label="အနီးဆုံးနေရာများ"><div className="nearby-title"><strong>အနီးဆုံးနေရာများ</strong><small>{userLocation?'လက်ရှိ GPS မှ':'ဟိုတယ်မှ'} · မျဉ်းဖြောင့်အကွာအဝေး</small></div><div className="nearby-list">{nearby.map(({place,distance})=><button key={place.id} onClick={()=>showPlaceOnMap(place.id)}><span>{place.name_mm || place.name_en}</span><small>{distance.toFixed(1)} km</small></button>)}{nearby.length===0 && <span className="nearby-empty">ဤစစ်ထုတ်မှုတွင် နေရာမရှိပါ။</span>}</div></section>
-    <section className="content-grid"><div className="left-column"><div className="section-label"><span>၁ / ခရီးလမ်းကြောင်းရွေးရန်</span><small>မျဉ်းဖြောင့် အသွားအပြန်</small></div>{data.ebike_routes.map(r => <article className={'route-card '+(r.id===routeId?'chosen':'')} key={r.id} onClick={()=>setRouteId(r.id)}><div><p className="route-kind">{r.period==='morning'?'မနက်ပိုင်း':'ညနေပိုင်း'}</p><h2>{routeTitle(r.id, r.title)}</h2><p>{routeNote(r.id, r.terrain_note)}</p></div><strong>{loopDistance(r)} <small>ကီလိုမီတာ</small></strong></article>)}<h2 className="mt-5 mb-2 font-bold">အခြားခရီးစဉ်များ</h2>
-    {data.reference_routes.map((r,i)=><button key={r.id} className={'route-card w-full text-left text-sm '+(r.id===routeId?'chosen':'')} onClick={()=>{setRouteId(r.id);setSelectedId(r.stops[0].place_id)}}>{i+1}. {routeTitle(r.id, r.title)} · နေရာ {r.stops.length} ခု</button>)}
-    <div className="safety"><b>မထွက်ခင် စစ်ရန်</b><p>ဘရိတ်၊ မီး၊ ဘက်ထရီ စစ်ပါ။ အငှားe-bikeများ ပြန်အပ်ချိန် စစ်ဆေးပါ။ ညနေနေဝင်ပြီးနောက် မီးမရှိသော သဲလမ်းများကို ရှောင်ပါ။ ဘေးကင်းရေးသာ အဓိကပါ။</p></div></div>
+    <section className="controls">
+      <div className="trip-mode">
+        <div className="segmented" role="group" aria-label="ခရီးစဉ်ပုံစံ">
+          {data.ebike_routes.map(r => <button key={r.id} type="button" className={!personal && r.id===routeId?'active':''} aria-pressed={!personal && r.id===routeId} onClick={()=>selectRoute(r.id)}>{r.period==='morning'?'မနက်ပိုင်း':'ညနေပိုင်း'}</button>)}
+          <button type="button" className={personal?'active':''} aria-pressed={personal} onClick={openPersonalTrip}>ကိုယ်ပိုင်ခရီးစဉ်</button>
+        </div>
+      </div>
+      <div className="hotel-control">
+        <label htmlFor="hotel">{personal ? 'ပြန်မည့်ဟိုတယ်' : 'စတင်မည့်နေရာ'}</label>
+        <select id="hotel" value={hotelId} onChange={e => setHotelId(e.target.value)}>{data.hotels.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}</select>
+        <a className="block text-xs underline mt-2" href={returnLink} target="_blank" rel="noreferrer">ဟိုတယ်သို့ လမ်းညွှန် ↗</a>
+      </div>
+      {personal ? <div className="trip-start">
+        <label htmlFor="trip-start">စတင်မည့်နေရာ</label>
+        <select id="trip-start" value={tripStart.id} onChange={e => selectTripStart(e.target.value)}>
+          {data.places.map(place => <option key={place.id} value={place.id}>{place.name_mm || place.name_en}{place.name_mm && ` · ${place.name_en}`}</option>)}
+        </select>
+      </div> : ride ? <>
+        <div className="ride-stat"><b>{loopDistance(ride)} ကီလိုမီတာ</b><span>အသွားအပြန် ခန့်မှန်းအကွာအဝေး</span></div>
+        <div className="ride-stat"><b>မိနစ် {ride.est_duration_min}</b><span>ရပ်နားချိန်ပါ ခန့်မှန်းချက်</span></div>
+      </> : <span>နေရာ {route.stops.length} ခု · ကြာချိန်မတွက်ရသေး</span>}
+    </section>
+    <section className="place-search" aria-label="နေရာရှာဖွေရန်">
+      <label htmlFor="place-query">နေရာရှာရန်</label>
+      <input id="place-query" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder={personal ? 'နေရာရှာရန်' : 'ဘုရားအမည် (မြန်မာ / English)'} />
+      <span>{searchMatches.length} နေရာ</span>
+      {query.trim() && <div className="search-results">
+        {(personal ? searchMatches : searchMatches.slice(0,8)).map(p=><button key={p.id} type="button" onClick={()=>{
+          if (personal) selectTripStart(p.id);
+          else { showPlaceOnMap(p.id); setQuery(''); }
+        }}>{p.name_mm || p.name_en}{p.name_mm && <small>{p.name_en}</small>}</button>)}
+        {searchMatches.length===0 && <p>ရှာဖွေမှုနှင့် ကိုက်ညီသည့်နေရာ မရှိပါ။</p>}
+      </div>}
+    </section>
+    <section className="nearby" aria-label="အနီးဆုံးနေရာများ">
+      <div className="nearby-title">
+        <div>
+          <strong>အနီးဆုံးနေရာများ</strong>
+          <small>{personal ? `${tripStart.name_mm || tripStart.name_en} မှ · ${nearby.length} နေရာ` : userLocation ? 'လက်ရှိ GPS မှ' : 'ဟိုတယ်မှ'} · မျဉ်းဖြောင့်အကွာအဝေး</small>
+        </div>
+        {personal && <div className="segmented" role="group" aria-label="အနီးပတ်ဝန်းကျင် အကွာအဝေး">
+          {[2,5].map(radius => <button key={radius} type="button" className={radius===radiusKm?'active':''} aria-pressed={radius===radiusKm} onClick={()=>{setFocusTarget(undefined);setShowWholeTrip(false);setRadiusKm(radius)}}>{radius} km</button>)}
+        </div>}
+      </div>
+      <div className="nearby-list">
+        {nearby.map(({place,distance})=><button key={place.id} type="button" onClick={()=>personal ? showPlaceDetails(place.id) : showPlaceOnMap(place.id)}><span>{place.name_mm || place.name_en}</span><small>{distance.toFixed(1)} km</small></button>)}
+        {nearby.length===0 && <span className="nearby-empty">{personal ? 'ရွေးထားသည့် အကွာအဝေးနှင့် အမျိုးအစားအတွင်း နေရာမရှိပါ။' : 'ဤစစ်ထုတ်မှုတွင် နေရာမရှိပါ။'}</span>}
+      </div>
+    </section>
+    {personal && tripStops.length > 0 && <section className="road-panel" aria-labelledby="road-panel-title">
+      <div className="road-controls">
+        <h2 id="road-panel-title">လမ်းကြောင်းတွက်ရန်</h2>
+        <div className="road-modes" role="group" aria-label="သွားလာပုံ">
+          {(Object.keys(travelModes) as TravelMode[]).map(mode => (
+            <button key={mode} type="button" aria-pressed={travelMode === mode} onClick={() => setTravelMode(mode)}>
+              {travelModes[mode]}
+            </button>
+          ))}
+        </div>
+        <button className="calculate-route" type="button" disabled={!online || tripStops.length > maxRoadStops || currentRoad?.status === 'loading'} onClick={calculateRoadRoute}>
+          {currentRoad?.status === 'loading' ? 'တွက်နေသည်…' : roadRoute ? 'ပြန်တွက်ရန်' : 'လမ်းကြောင်းဖော်ရန်'}
+        </button>
+      </div>
+      <div className="road-status" role="status">
+        {roadRoute && <p className="road-summary"><strong>လမ်းအတိုင်း {roadRoute.distanceKm.toFixed(1)} km</strong><span>ခန့်မှန်း {travelTime(roadRoute.durationSeconds)}</span></p>}
+        {!online && <p>လမ်းကြောင်းအသစ် တွက်ဖို့ အင်တာနက်လိုပါတယ်။</p>}
+        {online && tripStops.length > maxRoadStops && <p>လမ်းကြောင်းတွက်ရန် သွားမယ့်နေရာ {maxRoadStops} ခုအထိ ရွေးပါ။</p>}
+        {online && currentRoad?.status === 'error' && <p>{roadErrors[currentRoad.code] || roadErrors.unavailable}</p>}
+      </div>
+    </section>}
+    <section className="content-grid">
+    <div className="left-column">
+      {personal ? <section className="personal-plan" aria-labelledby="personal-plan-title">
+        <h2 id="personal-plan-title">သွားမယ့်စာရင်း ({tripStops.length})</h2>
+        {tripStops.length === 0 ? <p>သွားချင်တဲ့နေရာကို ရွေးပြီး အသေးစိတ်မှာ စာရင်းထဲ ထည့်နိုင်ပါတယ်။</p> :
+          <>
+          <p>{roadRoute ? 'တစ်ဆင့်ချင်း လမ်းအတိုင်း အကွာအဝေးနှင့် ခန့်မှန်းကြာချိန်' : 'တစ်ဆင့်ချင်း မျဉ်းဖြောင့်အကွာအဝေး'}</p>
+          <ol>{tripStops.map((place,index) => {
+            const name = place.name_mm || place.name_en;
+            const from = tripStops[index - 1] ?? tripStart;
+            const leg = roadRoute?.legs[index];
+            return <li key={place.id}>
+              <button type="button" className="plan-place" onClick={()=>showPlaceDetails(place.id)}>{name}</button>
+              <small className="plan-leg">{index === 0 ? 'စတင်မည့်နေရာမှ' : `နေရာ ${index} မှ`} · {(leg?.distanceKm ?? km([from.lat,from.lng], [place.lat,place.lng])).toFixed(1)} km{leg && ` · ${travelTime(leg.durationSeconds)}`}</small>
+              <a href={directionsTo(place, from)} target="_blank" rel="noreferrer" aria-label={`${name} သို့ လမ်းညွှန်`}>လမ်းညွှန် ↗</a>
+              <div className="plan-actions">
+                <button type="button" disabled={index===0} onClick={()=>moveTripStop(index,-1)} aria-label={`${name} ကို အပေါ်ရွှေ့ရန်`}>↑</button>
+                <button type="button" disabled={index===tripStops.length-1} onClick={()=>moveTripStop(index,1)} aria-label={`${name} ကို အောက်ရွှေ့ရန်`}>↓</button>
+                <button type="button" onClick={()=>toggleTripStop(place.id)} aria-label={`${name} ကို စာရင်းမှ ဖယ်ရန်`}>ဖယ်ရန်</button>
+              </div>
+            </li>;
+          })}</ol>
+          </>}
+      </section> : <>
+        <div className="section-label"><span>၁ / ခရီးလမ်းကြောင်းရွေးရန်</span><small>မျဉ်းဖြောင့် အသွားအပြန်</small></div>
+        {data.ebike_routes.map(r => <article className={'route-card '+(r.id===routeId?'chosen':'')} key={r.id} onClick={()=>selectRoute(r.id)}><div><p className="route-kind">{r.period==='morning'?'မနက်ပိုင်း':'ညနေပိုင်း'}</p><h2>{routeTitle(r.id, r.title)}</h2><p>{routeNote(r.id, r.terrain_note)}</p></div><strong>{loopDistance(r)} <small>ကီလိုမီတာ</small></strong></article>)}
+        <h2 className="mt-5 mb-2 font-bold">အခြားခရီးစဉ်များ</h2>
+        {data.reference_routes.map((r,i)=><button key={r.id} className={'route-card w-full text-left text-sm '+(r.id===routeId?'chosen':'')} onClick={()=>{selectRoute(r.id);setSelectedId(r.stops[0].place_id)}}>{i+1}. {routeTitle(r.id, r.title)} · နေရာ {r.stops.length} ခု</button>)}
+      </>}
+      <div className="safety"><b>မထွက်ခင် စစ်ရန်</b><p>ဘရိတ်၊ မီး၊ ဘက်ထရီ စစ်ပါ။ အငှားe-bikeများ ပြန်အပ်ချိန် စစ်ဆေးပါ။ ညနေနေဝင်ပြီးနောက် မီးမရှိသော သဲလမ်းများကို ရှောင်ပါ။ ဘေးကင်းရေးသာ အဓိကပါ။</p></div>
+    </div>
     <div className={[online ? 'map-wrap' : 'map-wrap map-wrap-offline', mapFullscreen ? 'map-wrap-fullscreen' : ''].filter(Boolean).join(' ')}>
       <div className="map-filter">{categories.map(f=><button key={f.id} className={filter===f.id?'active':''} onClick={()=>chooseCategory(f.id)} aria-pressed={filter===f.id}>{categoryColors[f.id] && <span className="category-dot" style={{backgroundColor:categoryColors[f.id]}} />}{f.label}</button>)}</div>
       <div className="location-control">
         <button type="button" onClick={toggleLocation} aria-pressed={locating}>{locating ? '● တည်နေရာ · ပိတ်ရန်' : '◎ ကျွန်ုပ်၏တည်နေရာ'}</button>
         {userLocation && <button type="button" onClick={()=>{setFocusTarget(undefined);setLocationCenterTick(t=>t+1)}}>◎ ကျွန်ုပ်နေရာ</button>}
         {userLocation && <button type="button" onClick={()=>{setFocusTarget(undefined);setBaganCenterTick(t=>t+1)}}>⌂ ပုဂံသို့</button>}
+        {personal && tripStops.length > 0 && <button type="button" aria-pressed={showWholeTrip} onClick={()=>{
+          setFocusTarget(undefined);
+          setShowWholeTrip(value=>!value);
+        }}>ခရီးစဉ်တစ်ခုလုံး ကြည့်ရန်</button>}
         <button type="button" className="fullscreen-toggle" onClick={()=>setMapFullscreen(v=>!v)} aria-pressed={mapFullscreen}>{mapFullscreen ? '✕ ပိတ်ရန်' : '⛶ အပြည့်ကြည့်ရန်'}</button>
         {locationMessage && <span role="status">{locationMessage}</span>}
         {userLocation && !locationMessage && <span role="status">GPS ±{Math.round(userLocation.accuracy)}m · ဟိုတယ်မှ {km([userLocation.lat,userLocation.lng],[hotel.lat,hotel.lng]).toFixed(1)} km</span>}
       </div>
-      {visible.length===0 && filter!=='all' && <div className="map-empty">ဤအမျိုးအစားတွင် နေရာမရှိပါ။</div>}
-      {online ? <BaganMap key={hotelId+routeId} hotel={hotel} roundTrip={!!ride} places={visible.filter(p=>p.id!==hotelId)} route={routePlaces} selected={selected?.id} onSelect={setSelectedId} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} fullscreen={mapFullscreen} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} /> : <OfflineMap hotel={hotel} routeId={route.id} roundTrip={!!ride} places={visible.filter(p=>p.id!==hotelId)} route={routePlaces} selected={selected?.id} onSelect={setSelectedId} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} fullscreen={mapFullscreen} />}
+      {(personal ? nearby.length===0 : visible.length===0) && filter!=='all' && <div className="map-empty">ဤအမျိုးအစားတွင် နေရာမရှိပါ။</div>}
+      {online ? <BaganMap key={hotelId+(personal?'personal':routeId)} hotel={hotel} roundTrip={!personal && !!ride} places={mapPlaces} route={mapRoute} tripStops={personal ? tripStops : noRoute} areaBounds={mapBounds} roadLines={roadLines} selected={selected.id} onSelect={selectMapPlace} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} fullscreen={mapFullscreen} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} /> : <OfflineMap hotel={hotel} routeId={personal?'personal':route.id} roundTrip={!personal && !!ride} places={mapPlaces} route={mapRoute} tripStops={personal ? tripStops : noRoute} areaBounds={mapBounds} roadLines={roadLines} selected={selected.id} onSelect={selectMapPlace} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} fullscreen={mapFullscreen} />}
       {selected && <div className="fullscreen-selected-bar"><span><strong>{selected.name_mm || selected.name_en}</strong><small>{selected.name_en} · ဟိုတယ်မှ {km([selected.lat,selected.lng],[hotel.lat,hotel.lng]).toFixed(1)} km</small></span><button type="button" onClick={()=>{setMapFullscreen(false);requestAnimationFrame(()=>document.querySelector('.drawer')?.scrollIntoView({block:'start',behavior:'smooth'}))}}>အသေးစိတ်</button></div>}
       <p className="map-caption"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · လမ်းအခြေအနေကို ဒေသခံများထံ စစ်ဆေးပါ။</p>
     </div>
-    <aside className="drawer">{selected && <><div className="drawer-top"><span className="place-icon">{icons[selected.category]}</span>{selected.verified && <span className="badge verified">စစ်ဆေးပြီး</span>}</div><p className="eyebrow">{selected.zone.replace('_',' ')} · {selected.category==='temple'?'ဘုရား':selected.category==='hotel'?'ဟိုတယ်':selected.category==='restaurant'?'စားသောက်ဆိုင်':'နေရာ'}</p><h2>{selected.name_mm || selected.name_en}</h2><div className="place-actions"><button className="favorite-button" onClick={()=>toggleFavorite(selected.id)} aria-pressed={favorites.includes(selected.id)}>{favorites.includes(selected.id)?'★ သိမ်းထားပြီး':'☆ အကြိုက်ဆုံးထဲ သိမ်းရန်'}</button><button className="favorite-button" onClick={()=>toggleVisited(selected.id)} aria-pressed={visited.includes(selected.id)}>{visited.includes(selected.id)?'✓ သွားပြီး':'○ သွားပြီးဟု မှတ်ရန်'}</button></div>{selected.name_mm && <p className="burmese secondary-name">{selected.name_en}</p>}{selected.photo && <figure className="my-4">
+    <aside className="drawer">{selected && <><div className="drawer-top"><span className="place-icon">{icons[selected.category]}</span>{selected.verified && <span className="badge verified">စစ်ဆေးပြီး</span>}</div><p className="eyebrow">{selected.zone.replace('_',' ')} · {selected.category==='temple'?'ဘုရား':selected.category==='hotel'?'ဟိုတယ်':selected.category==='restaurant'?'စားသောက်ဆိုင်':'နေရာ'}</p><h2>{selected.name_mm || selected.name_en}</h2><div className="place-actions">
+      {personal && <>
+        <button type="button" className="favorite-button" onClick={()=>toggleTripStop(selected.id)} aria-pressed={tripIds.includes(selected.id)}>{tripIds.includes(selected.id) ? '✓ သွားမယ့်စာရင်းထဲ ထည့်ပြီး' : '+ သွားမယ့်စာရင်းထဲ ထည့်ရန်'}</button>
+        {selected.id !== tripStart.id && <button type="button" className="favorite-button" onClick={()=>{
+          selectTripStart(selected.id);
+          document.querySelector('.nearby')?.scrollIntoView({block:'start',behavior:'smooth'});
+        }}>ဒီနေရာအနီး ကြည့်ရန်</button>}
+      </>}
+      <button className="favorite-button" onClick={()=>toggleFavorite(selected.id)} aria-pressed={favorites.includes(selected.id)}>{favorites.includes(selected.id)?'★ သိမ်းထားပြီး':'☆ အကြိုက်ဆုံးထဲ သိမ်းရန်'}</button><button className="favorite-button" onClick={()=>toggleVisited(selected.id)} aria-pressed={visited.includes(selected.id)}>{visited.includes(selected.id)?'✓ သွားပြီး':'○ သွားပြီးဟု မှတ်ရန်'}</button></div>{selected.name_mm && <p className="burmese secondary-name">{selected.name_en}</p>}{selected.photo && <figure className="my-4">
       <img className="w-full rounded" src={selected.photo.src} alt={selected.id==='myazedi_pagoda'?'Myazedi inscription':selected.name_en}/>
     <figcaption className="mt-1 text-xs"><a className="underline" href={selected.photo.source} target="_blank" rel="noreferrer">{selected.photo.author} · မူရင်းပုံ</a> · <a className="underline" href={selected.photo.license_url} target="_blank" rel="noreferrer">{selected.photo.license}</a></figcaption>
     </figure>}
@@ -222,8 +469,8 @@ export default function Guide() {
     <div className="px-6 pt-6"><label htmlFor="temple">ဘုရားမှတ်စု ရွေးရန်</label>
     <select className="max-w-full" id="temple" value={selected.category==='temple'?selected.id:''} onChange={e=>{setSelectedId(e.target.value);document.querySelector('.drawer')?.scrollIntoView({block:'start'})}}>
     <option value="" disabled>ဘုရားရွေးရန်</option>{data.places.filter(p=>p.category==='temple').map(p=><option key={p.id} value={p.id}>{p.name_mm} · {p.name_en}{p.history_mm?'':' (စစ်ဆေးဆဲ)'}</option>)}</select></div>
-    <section className="stops"><div className="section-label"><span>၂ / {routeTitle(route.id, route.title)}</span><small>နေရာတစ်ခုရွေးပြီး အသေးစိတ်ကြည့်ရန်</small></div><div className="stop-list">{route.stops.map((s,i)=>{const p=data.places.find(x=>x.id===s.place_id)!; return <button key={i} onClick={()=>setSelectedId(s.place_id)} className={selectedId===s.place_id?'selected':''}><em>{visited.includes(p.id)?'✓':String(i+1).padStart(2,'0')}</em><span><b>{p.name_mm || p.name_en}</b><small>{visited.includes(p.id)?'သွားပြီး':s.note}</small></span><i>→</i></button>})}</div></section>
-    <Itinerary hotelName={hotel.name} visited={visited} onToggleVisited={toggleVisited} onSelect={id=>{setSelectedId(id);document.querySelector('.drawer')?.scrollIntoView({block:'start',behavior:'smooth'})}} />
+    {!personal && <><section className="stops"><div className="section-label"><span>၂ / {routeTitle(route.id, route.title)}</span><small>နေရာတစ်ခုရွေးပြီး အသေးစိတ်ကြည့်ရန်</small></div><div className="stop-list">{route.stops.map((s,i)=>{const p=data.places.find(x=>x.id===s.place_id)!; return <button key={i} onClick={()=>setSelectedId(s.place_id)} className={selectedId===s.place_id?'selected':''}><em>{visited.includes(p.id)?'✓':String(i+1).padStart(2,'0')}</em><span><b>{p.name_mm || p.name_en}</b><small>{visited.includes(p.id)?'သွားပြီး':s.note}</small></span><i>→</i></button>})}</div></section>
+    <Itinerary hotelName={hotel.name} visited={visited} onToggleVisited={toggleVisited} onSelect={id=>{setSelectedId(id);document.querySelector('.drawer')?.scrollIntoView({block:'start',behavior:'smooth'})}} /></>}
     <section className="restaurant-directory"><h2>စားသောက်ဆိုင်များ</h2><p>နေရာအမည်များကို လမ်းညွှန်စာရင်းအဖြစ်သာ အသုံးပြုပါ။ ဖွင့်မဖွင့်၊ တည်နေရာနှင့် ဈေးနှုန်းကို မသွားမှီ စစ်ဆေးပါ။</p><div>{restaurantDirectory.map(item=><article key={item.name}><strong>{item.name}</strong><span>{item.area}</span><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.mapQuery)}`} target="_blank" rel="noreferrer">တည်နေရာကြည့်ရန် (Google Maps) ↗</a></article>)}</div></section>
     <section className="rates"><div><p className="eyebrow">ခန့်မှန်းနှုန်း</p><h2>သွားလာရေးအချက်အလက်</h2><p>အောက်ပါနှုန်းများမှာ ခန့်မှန်းချက်ဖြစ်ပြီး ဆိုင်တွင် ပြန်မေးရန်လိုပါသည်။</p></div><div className="rate-table">{data.transport_rates.map(r=><div key={r.mode}><b>{r.mode==='ebike'?'E-bike':r.mode==='horse_cart'?'မြင်းလှည်း':'ကား'}</b><span>{r.price_mmk_approx ? `${r.price_mmk_approx.toLocaleString()}${'price_mmk_max_approx' in r ? `–${r.price_mmk_max_approx?.toLocaleString()}` : ' မှစ'} ကျပ်` : 'ဈေးနှုန်း မသိရသေး'}</span><small>{r.verified ? `စစ်ဆေးပြီး ${r.verified_date}` : 'ခန့်မှန်းနှုန်း · ဆိုင်တွင်စစ်ဆေးပါ'}</small></div>)}</div></section>
     <footer>
