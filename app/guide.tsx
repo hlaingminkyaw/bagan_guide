@@ -122,6 +122,7 @@ export default function Guide() {
   const [startId, setStartId] = useState<string>();
   const [radiusKm, setRadiusKm] = useState(2);
   const [tripIds, setTripIds] = useState<string[]>([]);
+  const [includeStart, setIncludeStart] = useState(false);
   const [showWholeTrip, setShowWholeTrip] = useState(false);
   const [travelMode, setTravelMode] = useState<TravelMode>('ebike');
   const [roadRequest, setRoadRequest] = useState<RoadRequest>();
@@ -235,7 +236,12 @@ export default function Guide() {
   const selected = placesById.get(selectedId) || routePlaces[0];
   const tripStart = placesById.get(startId ?? hotelId)!;
   const tripStops = useMemo(() => tripIds.map(id => placesById.get(id)!), [tripIds]);
-  const roadKey = JSON.stringify([travelMode, tripStart.id, ...tripIds]);
+  const useStartInRoute = includeStart || tripIds.length === 1;
+  const routeIds = useMemo(
+    () => (useStartInRoute ? [tripStart.id, ...tripIds] : tripIds),
+    [useStartInRoute, tripStart.id, tripIds]
+  );
+  const roadKey = JSON.stringify([travelMode, ...routeIds]);
   const currentRoad = personal && roadRequest?.key === roadKey ? roadRequest : undefined;
   const roadRoute = currentRoad?.status === 'ready' ? currentRoad.route : undefined;
   const roadLines = useMemo(() => roadRoute?.legs.map(leg => leg.points).filter(points => points.length > 1), [roadRoute]);
@@ -250,11 +256,12 @@ export default function Guide() {
   }, [personal, radiusKm, tripStart]);
   const mapBounds = useMemo<[number, number][] | undefined>(() => {
     if (personal && showWholeTrip && tripStops.length) {
-      const stops = [tripStart, ...tripStops].map(place => [place.lat, place.lng] as [number, number]);
+      const boundPlaces = useStartInRoute ? [tripStart, ...tripStops] : tripStops;
+      const stops = boundPlaces.map(place => [place.lat, place.lng] as [number, number]);
       return roadLines ? stops.concat(roadLines.flat()) : stops;
     }
     return areaBounds;
-  }, [personal, showWholeTrip, tripStops, tripStart, areaBounds, roadLines]);
+  }, [personal, showWholeTrip, useStartInRoute, tripStops, tripStart, areaBounds, roadLines]);
   const categoryPlaces = useMemo(() => data.places.filter(p =>
     filter === 'all' || (filter === 'favorites' ? favorites.includes(p.id) : p.category === filter)
   ), [filter, favorites]);
@@ -283,14 +290,14 @@ export default function Guide() {
   }, [personal, showWholeTrip, roadLines, tripStart, visible, nearby, hotelId]);
   const alongRoutePlaces = useMemo(() => {
     if (!personal || !roadLines || roadLines.length === 0) return noRoute;
-    const excluded = new Set<string>([tripStart.id, ...tripIds]);
+    const excluded = new Set<string>(routeIds);
     return visible
       .filter(place => !excluded.has(place.id) && (filter !== 'all' || place.category !== 'hotel'))
       .map(place => ({ place, ...routeProximity([place.lat, place.lng], roadLines) }))
       .filter(item => item.distKm <= 0.25)
       .sort((a, b) => a.order - b.order)
       .map(item => item.place);
-  }, [personal, roadLines, visible, tripStart.id, tripIds, filter]);
+  }, [personal, roadLines, visible, routeIds, filter]);
   const mapRoute = personal ? noRoute : routePlaces;
   function selectRoute(id: string) {
     if (personal) setFocusTarget(undefined);
@@ -326,7 +333,7 @@ export default function Guide() {
       const response = await fetch('/api/road-route', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids: [tripStart.id, ...tripIds], mode: travelMode }),
+        body: JSON.stringify({ ids: routeIds, mode: travelMode }),
         signal: controller.signal,
       });
       if (response.ok) {
@@ -379,7 +386,7 @@ export default function Guide() {
   }
   const returnLink = `https://www.google.com/maps/dir/?api=1&destination=${hotel.lat},${hotel.lng}`;
   const mapsLink = personal
-    ? directionsTo(selected, tripStart)
+    ? directionsTo(selected, useStartInRoute ? tripStart : undefined)
     : `https://www.google.com/maps/dir/?api=1&origin=${hotel.lat},${hotel.lng}&destination=${selected.lat},${selected.lng}&travelmode=bicycling`;
   return <main>
     <header className="app-header"><h1>ပုဂံခရီးလမ်းညွှန်</h1><span>တက်ရောက်ခွင့်ရှိသောဘုရားများသာ တက်ပါ</span></header>
@@ -468,6 +475,14 @@ export default function Guide() {
                 setShowWholeTrip(value => !value);
               }}>{showWholeTrip ? 'အနီးပတ်ဝန်းကျင်' : 'ခရီးစဉ်တစ်ခုလုံး'}</button>
             </div>
+            {tripStops.length >= 2 ? (
+              <label className="include-start-toggle">
+                <input type="checkbox" checked={includeStart} onChange={e => setIncludeStart(e.target.checked)} />
+                <span>စတင်မည့်နေရာ ({tripStart.name_mm || tripStart.name_en}) မှ စတွက်ရန်</span>
+              </label>
+            ) : (
+              <p className="start-route-hint">စတင်: <strong>{tripStart.name_mm || tripStart.name_en}</strong> မှ တွက်ပါမည်</p>
+            )}
             <div className="road-status" role="status">
               {roadRoute && <p className="road-summary"><strong>လမ်းအတိုင်း {roadRoute.distanceKm.toFixed(1)} km</strong><span>ခန့်မှန်း {formatMinutes(totalLegMinutes(roadRoute.legs))}</span></p>}
               {!online && <p>လမ်းကြောင်းအသစ် တွက်ဖို့ အင်တာနက်လိုပါတယ်။</p>}
@@ -491,13 +506,19 @@ export default function Guide() {
             </div>
           )}
           <p>{roadRoute ? 'တစ်ဆင့်ချင်း လမ်းအတိုင်း အကွာအဝေးနှင့် ခန့်မှန်းကြာချိန်' : 'တစ်ဆင့်ချင်း မျဉ်းဖြောင့်အကွာအဝေး'}</p>
+          {useStartInRoute && (
+            <div className="plan-start-row">
+              <span>စတင်:</span>
+              <button type="button" onClick={() => showPlaceDetails(tripStart.id)}>{tripStart.name_mm || tripStart.name_en}</button>
+            </div>
+          )}
           <ol>{tripStops.map((place,index) => {
             const name = place.name_mm || place.name_en;
-            const from = tripStops[index - 1] ?? tripStart;
-            const leg = roadRoute?.legs[index];
+            const from = index === 0 ? (useStartInRoute ? tripStart : undefined) : tripStops[index - 1];
+            const leg = useStartInRoute ? roadRoute?.legs[index] : (index > 0 ? roadRoute?.legs[index - 1] : undefined);
             return <li key={place.id}>
               <button type="button" className="plan-place" onClick={()=>showPlaceDetails(place.id)}>{name}</button>
-              <small className="plan-leg">{index === 0 ? 'စတင်မည့်နေရာမှ' : `နေရာ ${index} မှ`} · {(leg?.distanceKm ?? km([from.lat,from.lng], [place.lat,place.lng])).toFixed(1)} km{leg && ` · ${travelTime(leg.durationSeconds)}`}</small>
+              <small className="plan-leg">{!from ? 'စတင်နေရာ' : `${index === 0 ? `${tripStart.name_mm || tripStart.name_en} မှ` : `နေရာ ${index} မှ`} · ${(leg?.distanceKm ?? km([from.lat,from.lng], [place.lat,place.lng])).toFixed(1)} km${leg ? ` · ${travelTime(leg.durationSeconds)}` : ''}`}</small>
               <div className="plan-actions">
                 <a href={directionsTo(place, from)} target="_blank" rel="noreferrer" aria-label={`${name} သို့ လမ်းညွှန်`}>လမ်းညွှန် ↗</a>
                 <button type="button" disabled={index===0} onClick={()=>moveTripStop(index,-1)} aria-label={`${name} ကို အပေါ်ရွှေ့ရန်`}>↑</button>
@@ -527,7 +548,7 @@ export default function Guide() {
         {userLocation && !locationMessage && <span role="status">GPS ±{Math.round(userLocation.accuracy)}m · ဟိုတယ်မှ {km([userLocation.lat,userLocation.lng],[hotel.lat,hotel.lng]).toFixed(1)} km</span>}
       </div>
       {(personal ? nearby.length===0 : visible.length===0) && filter!=='all' && <div className="map-empty">ဤအမျိုးအစားတွင် နေရာမရှိပါ။</div>}
-      {online ? <BaganMap key={hotelId+(personal?'personal':routeId)} hotel={hotel} roundTrip={!personal && !!ride} places={mapPlaces} route={mapRoute} tripStops={personal ? tripStops : noRoute} alongRoutePlaces={alongRoutePlaces} areaBounds={mapBounds} roadLines={roadLines} selected={selected.id} onSelect={selectMapPlace} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} fullscreen={mapFullscreen} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} /> : <OfflineMap hotel={hotel} routeId={personal?'personal':route.id} roundTrip={!personal && !!ride} places={mapPlaces} route={mapRoute} tripStops={personal ? tripStops : noRoute} alongRoutePlaces={alongRoutePlaces} areaBounds={mapBounds} roadLines={roadLines} selected={selected.id} onSelect={selectMapPlace} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} fullscreen={mapFullscreen} />}
+      {online ? <BaganMap key={hotelId+(personal?'personal':routeId)} hotel={hotel} roundTrip={!personal && !!ride} places={mapPlaces} route={mapRoute} tripStops={personal ? tripStops : noRoute} routeStart={personal && useStartInRoute ? tripStart : undefined} alongRoutePlaces={alongRoutePlaces} areaBounds={mapBounds} roadLines={roadLines} selected={selected.id} onSelect={selectMapPlace} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} fullscreen={mapFullscreen} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} /> : <OfflineMap hotel={hotel} routeId={personal?'personal':route.id} roundTrip={!personal && !!ride} places={mapPlaces} route={mapRoute} tripStops={personal ? tripStops : noRoute} routeStart={personal && useStartInRoute ? tripStart : undefined} alongRoutePlaces={alongRoutePlaces} areaBounds={mapBounds} roadLines={roadLines} selected={selected.id} onSelect={selectMapPlace} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} fullscreen={mapFullscreen} />}
       {selected && <div className="fullscreen-selected-bar"><span><strong>{selected.name_mm || selected.name_en}</strong><small>{selected.name_en} · ဟိုတယ်မှ {km([selected.lat,selected.lng],[hotel.lat,hotel.lng]).toFixed(1)} km</small></span><div className="selected-bar-actions">{personal && <button type="button" className="selected-bar-add" aria-pressed={tripIds.includes(selected.id)} onClick={()=>toggleTripStop(selected.id)}>{tripIds.includes(selected.id) ? '✓ ပြီး' : '+ ထည့်'}</button>}<button type="button" onClick={()=>{setMapFullscreen(false);requestAnimationFrame(()=>document.querySelector('.drawer')?.scrollIntoView({block:'start',behavior:'smooth'}))}}>အသေးစိတ်</button></div></div>}
       <p className="map-caption"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · လမ်းအခြေအနေကို ဒေသခံများထံ စစ်ဆေးပါ။</p>
     </div>

@@ -219,6 +219,7 @@ export default function BaganMap({
   places,
   route,
   tripStops,
+  routeStart,
   alongRoutePlaces = [],
   roadLines,
   areaBounds,
@@ -239,6 +240,7 @@ export default function BaganMap({
   places: Point[];
   route: Point[];
   tripStops: Point[];
+  routeStart?: Point;
   alongRoutePlaces?: Point[];
   roadLines?: RoutePoint[][];
   areaBounds?: [number, number][];
@@ -254,9 +256,15 @@ export default function BaganMap({
 }) {
   const line = route.length ? [origin, ...route.map(p => [p.lat, p.lng] as [number, number])] : [];
   if (roundTrip) line.push(origin);
-  const selectablePlaces = [...places, ...tripStops];
+  const selectablePlaces = [...places, ...tripStops, ...(routeStart ? [routeStart] : [])];
   const selectedPlace = selectablePlaces.find(p => p.id === selected);
   const alongIds = useMemo(() => new Set(alongRoutePlaces.map(p => p.id)), [alongRoutePlaces]);
+  const startIcon = useMemo(() => divIcon({
+    className: 'trip-stop-marker is-start',
+    html: 'စ',
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+  }), []);
   const stopIcons = useMemo(() => tripStops.map((_, index) => divIcon({
     className: 'trip-stop-marker',
     html: String(index + 1),
@@ -364,6 +372,9 @@ export default function BaganMap({
             {selectedPlace.name_mm || selectedPlace.name_en} · {categoryLabels[selectedPlace.category] || 'နေရာ'}
           </Tooltip>
         </CircleMarker>
+      )}
+      {routeStart && routeStart.id !== hotel.id && !tripStops.some(p => p.id === routeStart.id) && (
+        <Marker key={`start-${routeStart.id}`} position={[routeStart.lat, routeStart.lng]} icon={startIcon} interactive={false} keyboard={false} />
       )}
       {tripStops.map((place, index) => (
         <Marker key={place.id} position={[place.lat, place.lng]} icon={stopIcons[index]} interactive={false} keyboard={false} />

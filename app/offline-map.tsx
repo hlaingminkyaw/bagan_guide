@@ -112,6 +112,7 @@ export default function OfflineMap({
   places,
   route,
   tripStops,
+  routeStart,
   alongRoutePlaces = [],
   roadLines,
   areaBounds,
@@ -131,6 +132,7 @@ export default function OfflineMap({
   places: Point[];
   route: Point[];
   tripStops: Point[];
+  routeStart?: Point;
   alongRoutePlaces?: Point[];
   roadLines?: RoutePoint[][];
   areaBounds?: [number, number][];
@@ -552,6 +554,14 @@ export default function OfflineMap({
               );
             })()}
           </g>
+
+          {routeStart && routeStart.id !== hotel.id && !tripStops.some(p => p.id === routeStart.id) && (() => {
+            const [sx, sy] = project(routeStart.lat, routeStart.lng);
+            return <g className="offline-trip-stop-marker is-start" pointerEvents="none">
+              <circle cx={sx} cy={sy} r={13} />
+              <text x={sx} y={sy} textAnchor="middle" dominantBaseline="central">စ</text>
+            </g>;
+          })()}
 
           {tripStops.map((place, index) => {
             const [x, y] = project(place.lat, place.lng);
