@@ -6,14 +6,17 @@ import OfflineMap from './offline-map';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatMinutes, maxRoadStops, totalLegMinutes, travelModes, travelTime } from './road-route';
 import type { RoadRoute, RoutePoint, TravelMode } from './road-route';
+import { computeOfflineRoadRoute } from './offline-router';
 
 const BaganMap = dynamic(() => import('./map'), { ssr: false, loading: () => <div className="map-loading">မြေပုံ ဖွင့်နေသည်…</div> });
 type Category = 'all'|'temple'|'viewpoint'|'restaurant'|'hotel'|'ebike_hub'|'landmark'|'favorites';
 type Place = typeof data.places[number];
+type RouteSource = 'online' | 'cached' | 'offline';
 type RoadRequest =
   | { key: string; status: 'loading' }
-  | { key: string; status: 'ready'; route: RoadRoute }
+  | { key: string; status: 'ready'; route: RoadRoute; source: RouteSource; fallbackNotice?: boolean }
   | { key: string; status: 'error'; code: string };
+type CachedRoadEntry = { route: RoadRoute; savedAt: number };
 type RouteOriginMode = 'stops' | 'gps' | 'start';
 const roadErrors: Record<string, string> = {
   'no-route': 'ဒီသွားလာပုံအတွက် လမ်းကြောင်း မတွေ့ပါ။ တခြားသွားလာပုံကို ရွေးပြီး စမ်းကြည့်ပါ။',
@@ -28,6 +31,10 @@ const placesById = new Map(data.places.map(place => [place.id, place]));
 const noRoute: Place[] = [];
 const personalTripKey = 'bagan-personal-trip';
 const personalStartKey = 'bagan-personal-start';
+const roadCacheKey = 'bagan-road-cache-v1';
+const travelModeKey = 'bagan-travel-mode';
+const originModeKey = 'bagan-origin-mode';
+const maxCachedRoadRoutes = 15;
 const categories: {id:Category; label:string}[] = [
   {id:'all',label:'အားလုံး'}, {id:'temple',label:'ဘုရား'}, {id:'viewpoint',label:'ရှုခင်း'},
   {id:'restaurant',label:'စားသောက်ဆိုင်'}, {id:'hotel',label:'ဟိုတယ်'},
@@ -131,6 +138,7 @@ export default function Guide() {
   const [showWholeTrip, setShowWholeTrip] = useState(false);
   const [travelMode, setTravelMode] = useState<TravelMode>('ebike');
   const [roadRequest, setRoadRequest] = useState<RoadRequest>();
+  const [roadCache, setRoadCache] = useState<Record<string, CachedRoadEntry>>({});
   const roadController = useRef<AbortController | null>(null);
   useEffect(() => () => roadController.current?.abort(), []);
   useEffect(() => {
@@ -145,6 +153,18 @@ export default function Guide() {
     try {
       const savedStart = localStorage.getItem(personalStartKey);
       if (savedStart && placesById.has(savedStart)) setStartId(savedStart);
+    } catch {}
+    try {
+      const savedMode = localStorage.getItem(travelModeKey);
+      if (savedMode && Object.hasOwn(travelModes, savedMode)) setTravelMode(savedMode as TravelMode);
+    } catch {}
+    try {
+      const savedOrigin = localStorage.getItem(originModeKey);
+      if (savedOrigin === 'stops' || savedOrigin === 'gps' || savedOrigin === 'start') setRouteOriginMode(savedOrigin);
+    } catch {}
+    try {
+      const parsed: unknown = JSON.parse(localStorage.getItem(roadCacheKey) || '{}');
+      if (parsed && typeof parsed === 'object') setRoadCache(parsed as Record<string, CachedRoadEntry>);
     } catch {}
   }, []);
   useEffect(() => {
@@ -258,8 +278,16 @@ export default function Guide() {
     [useStartPlace, tripStart.id, tripIds]
   );
   const roadKey = JSON.stringify([travelMode, effectiveOriginMode, ...routeIds]);
-  const currentRoad = personal && roadRequest?.key === roadKey ? roadRequest : undefined;
+  const cachedRoad = personal && effectiveOriginMode !== 'gps' ? roadCache[roadKey]?.route : undefined;
+  const currentRoad: RoadRequest | undefined = personal
+    ? (roadRequest?.key === roadKey
+        ? roadRequest
+        : cachedRoad
+          ? { key: roadKey, status: 'ready', route: cachedRoad, source: 'cached' }
+          : undefined)
+    : undefined;
   const roadRoute = currentRoad?.status === 'ready' ? currentRoad.route : undefined;
+  const roadSource = currentRoad?.status === 'ready' ? currentRoad.source : undefined;
   const roadLines = useMemo(() => roadRoute?.legs.map(leg => leg.points).filter(points => points.length > 1), [roadRoute]);
   const areaBounds = useMemo<[number, number][] | undefined>(() => {
     if (!personal) return;
@@ -339,8 +367,27 @@ export default function Guide() {
     setPersonal(true);
     selectTripStart(tripStart.id);
   }
+  function persistRoadCache(key: string, route: RoadRoute) {
+    setRoadCache(current => {
+      const next: Record<string, CachedRoadEntry> = { ...current, [key]: { route, savedAt: Date.now() } };
+      const keys = Object.keys(next);
+      if (keys.length > maxCachedRoadRoutes) {
+        keys
+          .sort((a, b) => next[a].savedAt - next[b].savedAt)
+          .slice(0, keys.length - maxCachedRoadRoutes)
+          .forEach(oldKey => { delete next[oldKey]; });
+      }
+      try { localStorage.setItem(roadCacheKey, JSON.stringify(next)); } catch {}
+      return next;
+    });
+  }
+  function chooseTravelMode(mode: TravelMode) {
+    setTravelMode(mode);
+    try { localStorage.setItem(travelModeKey, mode); } catch {}
+  }
   function chooseRouteOriginMode(mode: RouteOriginMode) {
     setRouteOriginMode(mode);
+    try { localStorage.setItem(originModeKey, mode); } catch {}
     if (mode === 'gps' && !userLocation) enableLocation();
   }
   async function calculateRoadRoute() {
@@ -354,11 +401,29 @@ export default function Guide() {
         return;
       }
     }
+    const waypoints: [number, number][] = [
+      ...(useGpsStart && userLocation ? [[userLocation.lat, userLocation.lng] as [number, number]] : []),
+      ...(useStartPlace ? [[tripStart.lat, tripStart.lng] as [number, number]] : []),
+      ...tripStops.map(place => [place.lat, place.lng] as [number, number]),
+    ];
+    if (waypoints.length < 2) return;
+
     roadController.current?.abort();
-    const controller = new AbortController();
-    roadController.current = controller;
     setFocusTarget(undefined);
     setShowWholeTrip(true);
+
+    if (!online) {
+      if (cachedRoad) {
+        setRoadRequest({ key: roadKey, status: 'ready', route: cachedRoad, source: 'cached' });
+        return;
+      }
+      const offlineRoute = computeOfflineRoadRoute(waypoints, travelMode);
+      setRoadRequest({ key: roadKey, status: 'ready', route: offlineRoute, source: 'offline' });
+      return;
+    }
+
+    const controller = new AbortController();
+    roadController.current = controller;
     setRoadRequest({ key: roadKey, status: 'loading' });
 
     try {
@@ -373,13 +438,38 @@ export default function Guide() {
       });
       if (response.ok) {
         const route: RoadRoute = await response.json();
-        if (!controller.signal.aborted) setRoadRequest({ key: roadKey, status: 'ready', route });
+        if (!controller.signal.aborted) {
+          if (effectiveOriginMode !== 'gps') persistRoadCache(roadKey, route);
+          setRoadRequest({ key: roadKey, status: 'ready', route, source: 'online' });
+        }
       } else {
         const result = await response.json().catch(() => ({}));
-        if (!controller.signal.aborted) setRoadRequest({ key: roadKey, status: 'error', code: result.error });
+        if (!controller.signal.aborted) {
+          if (result.error === 'outside-bagan' || result.error === 'invalid-trip' || result.error === 'busy') {
+            setRoadRequest({ key: roadKey, status: 'error', code: result.error });
+          } else {
+            const fallback = cachedRoad ?? computeOfflineRoadRoute(waypoints, travelMode);
+            setRoadRequest({
+              key: roadKey,
+              status: 'ready',
+              route: fallback,
+              source: cachedRoad ? 'cached' : 'offline',
+              fallbackNotice: true,
+            });
+          }
+        }
       }
     } catch {
-      if (!controller.signal.aborted) setRoadRequest({ key: roadKey, status: 'error', code: 'unavailable' });
+      if (!controller.signal.aborted) {
+        const fallback = cachedRoad ?? computeOfflineRoadRoute(waypoints, travelMode);
+        setRoadRequest({
+          key: roadKey,
+          status: 'ready',
+          route: fallback,
+          source: cachedRoad ? 'cached' : 'offline',
+          fallbackNotice: true,
+        });
+      }
     }
   }
   function saveTrip(next: string[]) {
@@ -427,7 +517,7 @@ export default function Guide() {
     <header className="app-header"><h1>ပုဂံခရီးလမ်းညွှန်</h1><span>တက်ရောက်ခွင့်ရှိသောဘုရားများသာ တက်ပါ</span></header>
     <div className="warning-banner" role="alert"><strong>⚠️ သတိပေးချက် —</strong> ည ၇:၀၀ နာရီနောက်ပိုင်း တစ်ယောက်တည်း အပြင်မသွားပါနှင့်။ လုံခြုံရေးအရ အန္တရာယ်ရှိနိုင်သောကြောင့် လမ်းမီးမရှိသော နေရာများနှင့် သဲလမ်းများကို ရှောင်၍ မမှောင်မီ ဟိုတယ်သို့ ပြန်ပါ။</div>
     <RegisterSW />
-    {!online && <div className="offline-banner" role="status">အင်တာနက်မရှိပါ။ Offline မြေပုံ၊ ဟိုတယ်ပြန်ဦးတည်ချက်၊ နေရာမှတ်စုနှင့် ခရီးစဉ်ကို ဆက်သုံးနိုင်သည်။</div>}
+    {!online && <div className="offline-banner" role="status">အင်တာနက်မရှိပါ။ Offline မြေပုံ၊ ကိုယ်ပိုင်ခရီးစဉ်၊ ဟိုတယ်ပြန်ဦးတည်ချက်နှင့် နေရာမှတ်စုများကို ဆက်သုံးနိုင်သည်။</div>}
     <section className="controls">
       <div className="trip-mode">
         <div className="segmented" role="group" aria-label="ခရီးစဉ်ပုံစံ">
@@ -496,7 +586,7 @@ export default function Guide() {
           <div className="road-panel-inline">
             <div className="road-modes" role="group" aria-label="သွားလာပုံ">
               {(Object.keys(travelModes) as TravelMode[]).map(mode => (
-                <button key={mode} type="button" aria-pressed={travelMode === mode} onClick={() => setTravelMode(mode)}>
+                <button key={mode} type="button" aria-pressed={travelMode === mode} onClick={() => chooseTravelMode(mode)}>
                   {travelModes[mode]}
                 </button>
               ))}
@@ -515,8 +605,8 @@ export default function Guide() {
               </button>
             </div>
             <div className="road-action-row">
-              <button className="calculate-route" type="button" disabled={!online || tripStops.length > maxRoadStops || currentRoad?.status === 'loading' || (useGpsStart && !gpsInBagan)} onClick={calculateRoadRoute}>
-                {currentRoad?.status === 'loading' ? 'တွက်နေသည်…' : roadRoute ? 'ပြန်တွက်ရန်' : 'လမ်းကြောင်းဖော်ရန်'}
+              <button className="calculate-route" type="button" disabled={tripStops.length > maxRoadStops || currentRoad?.status === 'loading' || (useGpsStart && !gpsInBagan)} onClick={calculateRoadRoute}>
+                {currentRoad?.status === 'loading' ? 'တွက်နေသည်…' : roadRoute ? (online && roadSource !== 'online' ? 'အွန်လိုင်း ပြန်တွက်ရန်' : 'ပြန်တွက်ရန်') : online ? 'လမ်းကြောင်းဖော်ရန်' : 'Offline လမ်းကြောင်းဖော်ရန်'}
               </button>
               <button className="trip-fit-toggle" type="button" aria-pressed={showWholeTrip} onClick={() => {
                 setFocusTarget(undefined);
@@ -524,13 +614,27 @@ export default function Guide() {
               }}>{showWholeTrip ? 'အနီးပတ်ဝန်းကျင်' : 'ခရီးစဉ်တစ်ခုလုံး'}</button>
             </div>
             <div className="road-status" role="status">
-              {roadRoute && <p className="road-summary"><strong>လမ်းအတိုင်း {roadRoute.distanceKm.toFixed(1)} km</strong><span>ခန့်မှန်း {formatMinutes(totalLegMinutes(roadRoute.legs))}</span></p>}
+              {roadRoute && (
+                <p className="road-summary">
+                  <strong>
+                    {roadSource === 'offline' ? 'Offline ခန့်မှန်း' : roadSource === 'cached' ? 'သိမ်းထားသည့်လမ်းကြောင်း' : 'လမ်းအတိုင်း'} {roadRoute.distanceKm.toFixed(1)} km
+                  </strong>
+                  <span>ခန့်မှန်း {formatMinutes(totalLegMinutes(roadRoute.legs))}</span>
+                </p>
+              )}
+              {roadRoute && roadSource === 'offline' && (
+                <p className="road-source-note">
+                  {currentRoad?.status === 'ready' && currentRoad.fallbackNotice
+                    ? 'အင်တာနက်မတည်ငြိမ်သဖြင့် Offline လမ်းကြောင်း ခန့်မှန်းပြထားပါသည်။'
+                    : 'Offline လမ်းမကြီးများအတိုင်း ခန့်မှန်းတွက်ထားပါသည်။ အွန်လိုင်းပြန်ရလျှင် တိကျသောလမ်းကြောင်း ပြန်တွက်နိုင်ပါသည်။'}
+                </p>
+              )}
+              {!roadRoute && !online && <p className="road-source-note">Offline ဖြစ်နေသော်လည်း ခလုတ်နှိပ်၍ ခန့်မှန်းလမ်းကြောင်း ဖော်ကြည့်နိုင်ပါသည်။</p>}
               {useGpsStart && locating && !userLocation && <p>◎ လက်ရှိ GPS တည်နေရာ ရယူနေသည်…</p>}
               {useGpsStart && !locating && !userLocation && <p>{locationMessage || 'လက်ရှိတည်နေရာမှ တွက်ရန် GPS ခွင့်ပြုချက် ဖွင့်ပေးပါ။'}</p>}
               {useGpsStart && userLocation && !gpsInBagan && <p>{roadErrors['outside-bagan']}</p>}
-              {!online && <p>လမ်းကြောင်းအသစ် တွက်ဖို့ အင်တာနက်လိုပါတယ်။</p>}
-              {online && tripStops.length > maxRoadStops && <p>လမ်းကြောင်းတွက်ရန် သွားမယ့်နေရာ {maxRoadStops} ခုအထိ ရွေးပါ။</p>}
-              {online && currentRoad?.status === 'error' && !(useGpsStart && userLocation && !gpsInBagan) && <p>{roadErrors[currentRoad.code] || roadErrors.unavailable}</p>}
+              {tripStops.length > maxRoadStops && <p>လမ်းကြောင်းတွက်ရန် သွားမယ့်နေရာ {maxRoadStops} ခုအထိ ရွေးပါ။</p>}
+              {currentRoad?.status === 'error' && !(useGpsStart && userLocation && !gpsInBagan) && <p>{roadErrors[currentRoad.code] || roadErrors.unavailable}</p>}
             </div>
           </div>
           {roadRoute && alongRoutePlaces.length > 0 && (

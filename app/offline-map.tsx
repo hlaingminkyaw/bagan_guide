@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { RoutePoint } from './road-route';
+import { OFFLINE_ROAD_CORRIDORS } from './offline-router';
 
 type Point = { id: string; name_en: string; name_mm?: string; lat: number; lng: number; category: string };
 type UserLocation = { lat: number; lng: number; accuracy: number };
@@ -38,14 +39,8 @@ const RIVER_POINTS: [number, number][] = [
   [21.214, 94.922],
 ];
 
-// Schematic main road corridors connecting Bagan's major zones & landmarks
-const MAIN_ROADS: [number, number][][] = [
-  [[21.195, 94.912], [21.194, 94.899], [21.193, 94.894], [21.179, 94.880], [21.174, 94.870], [21.172, 94.864], [21.174, 94.859]],
-  [[21.172, 94.864], [21.166, 94.864], [21.160, 94.861], [21.153, 94.859], [21.145, 94.858], [21.133, 94.860], [21.128, 94.852]],
-  [[21.194, 94.900], [21.184, 94.910], [21.176, 94.917], [21.172, 94.923], [21.164, 94.906], [21.158, 94.892], [21.146, 94.885], [21.135, 94.865]],
-  [[21.171, 94.868], [21.163, 94.873], [21.165, 94.881], [21.160, 94.890], [21.162, 94.903]],
-  [[21.164, 94.866], [21.162, 94.873], [21.146, 94.883]],
-];
+// Bagan road corridors shared with offline-router.ts so offline routes align on-road
+const MAIN_ROADS: [number, number][][] = OFFLINE_ROAD_CORRIDORS;
 
 const COS_LAT = Math.cos((21.17 * Math.PI) / 180);
 const MIN_SCALE = 1500; // px per deg lat
