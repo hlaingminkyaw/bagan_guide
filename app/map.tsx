@@ -219,7 +219,7 @@ export default function BaganMap({
       {filter === 'all' && line.length > 1 && <Polyline positions={line} interactive={false} pathOptions={{ color: '#d58245', weight: 4, opacity: 0.9 }} />}
       {roadLines && roadLines.length > 0 && <>
         <Polyline positions={roadLines} interactive={false} pathOptions={{ color: '#fffdf8', weight: 9 }} />
-        <Polyline positions={roadLines} interactive={false} pathOptions={{ className: 'road-route-line', color: '#694092', weight: 5 }} />
+        <Polyline positions={roadLines} interactive={false} pathOptions={{ className: 'road-route-line', color: '#a14b34', weight: 5 }} />
       </>}
       <CircleMarker
         center={origin}

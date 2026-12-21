@@ -499,7 +499,7 @@ export default function OfflineMap({
           )}
           {roadPath && <g fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none">
             <path d={roadPath} stroke="#fffdf8" strokeWidth={8} />
-            <path d={roadPath} className="road-route-line" stroke="#694092" strokeWidth={5} />
+            <path d={roadPath} className="road-route-line" stroke="#a14b34" strokeWidth={5} />
           </g>}
 
           {/* Return-to-hotel dashed straight-line bearing */}

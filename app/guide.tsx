@@ -4,7 +4,7 @@ import data from '../data/bagan.json';
 import { RegisterSW } from './register-sw';
 import OfflineMap from './offline-map';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { maxRoadStops, travelModes, travelTime } from './road-route';
+import { formatMinutes, maxRoadStops, totalLegMinutes, travelModes, travelTime } from './road-route';
 import type { RoadRoute, TravelMode } from './road-route';
 
 const BaganMap = dynamic(() => import('./map'), { ssr: false, loading: () => <div className="map-loading">မြေပုံ ဖွင့်နေသည်…</div> });
@@ -52,6 +52,21 @@ const routeNotes: Record<string, string> = {
 };
 function routeTitle(id: string, title: string) { return routeTitles[id] || title; }
 function routeNote(id: string, note: string) { return routeNotes[id] || note; }
+const zoneLabels: Record<string, string> = {
+  nyaung_u: 'ညောင်ဦး',
+  old_bagan: 'ပုဂံဟောင်း',
+  minnanthu: 'မင်းနန်သူ',
+  myinkaba: 'မြင်းကပါ',
+  new_bagan: 'ပုဂံမြို့သစ်',
+};
+const categoryLabels: Record<string, string> = {
+  temple: 'ဘုရား',
+  viewpoint: 'ရှုခင်း',
+  restaurant: 'စားသောက်ဆိုင်',
+  hotel: 'ဟိုတယ်',
+  ebike_hub: 'E-bike',
+  landmark: 'အထင်ကရနေရာ',
+};
 const timeLabels: Record<string,string> = {'Check with reception':'ဧည့်ကြိုကောင်တာမှာ မေးရန်',Daylight:'နေ့ခင်းဘက်', 'Late afternoon':'ညနေပိုင်း',Morning:'မနက်ပိုင်း','Early morning':'မနက်စောစော',Sunset:'နေဝင်ချိန်','Sunrise or dusk':'နေထွက်ချိန် သို့မဟုတ် ညနေစောင်း'};
 function km(a:[number,number], b:[number,number]) { const r=6371, dLat=(b[0]-a[0])*Math.PI/180, dLng=(b[1]-a[1])*Math.PI/180; const x=Math.sin(dLat/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLng/2)**2; return 2*r*Math.atan2(Math.sqrt(x),Math.sqrt(1-x)); }
 function directionsTo(destination: Place, origin?: { lat: number; lng: number }) {
@@ -80,7 +95,7 @@ export default function Guide() {
   const [radiusKm, setRadiusKm] = useState(2);
   const [tripIds, setTripIds] = useState<string[]>([]);
   const [showWholeTrip, setShowWholeTrip] = useState(false);
-  const [travelMode, setTravelMode] = useState<TravelMode>('auto');
+  const [travelMode, setTravelMode] = useState<TravelMode>('ebike');
   const [roadRequest, setRoadRequest] = useState<RoadRequest>();
   const roadController = useRef<AbortController | null>(null);
   useEffect(() => () => roadController.current?.abort(), []);
@@ -337,12 +352,12 @@ export default function Guide() {
         <select id="trip-start" value={tripStart.id} onChange={e => selectTripStart(e.target.value)}>
           {data.places.map(place => <option key={place.id} value={place.id}>{place.name_mm || place.name_en}{place.name_mm && ` · ${place.name_en}`}</option>)}
         </select>
-        <a className="block text-xs underline mt-2" href={returnLink} target="_blank" rel="noreferrer">{hotel.name} သို့ လမ်းညွှန် ↗</a>
+        <a className="hotel-return-link" href={returnLink} target="_blank" rel="noreferrer">{hotel.name} သို့ လမ်းညွှန် ↗</a>
       </div> : <>
         <div className="hotel-control">
           <label htmlFor="hotel">စတင်မည့်ဟိုတယ်</label>
           <select id="hotel" value={hotelId} onChange={e => setHotelId(e.target.value)}>{data.hotels.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}</select>
-          <a className="block text-xs underline mt-2" href={returnLink} target="_blank" rel="noreferrer">ဟိုတယ်သို့ လမ်းညွှန် ↗</a>
+          <a className="hotel-return-link" href={returnLink} target="_blank" rel="noreferrer">ဟိုတယ်သို့ လမ်းညွှန် ↗</a>
         </div>
         {ride ? <>
           <div className="ride-stat"><b>{loopDistance(ride)} ကီလိုမီတာ</b><span>အသွားအပြန် ခန့်မှန်းအကွာအဝေး</span></div>
@@ -373,41 +388,47 @@ export default function Guide() {
         </div>}
       </div>
       <div className="nearby-list">
-        {nearby.map(({place,distance})=><button key={place.id} type="button" onClick={()=>personal ? showPlaceDetails(place.id) : showPlaceOnMap(place.id)}><span>{place.name_mm || place.name_en}</span><small>{distance.toFixed(1)} km</small></button>)}
+        {nearby.map(({place,distance})=> personal ? (
+          <div key={place.id} className="nearby-chip">
+            <button type="button" className="nearby-chip-main" onClick={()=>showPlaceDetails(place.id)}><span>{place.name_mm || place.name_en}</span><small>{distance.toFixed(1)} km</small></button>
+            <button type="button" className="nearby-chip-add" aria-pressed={tripIds.includes(place.id)} aria-label={tripIds.includes(place.id) ? `${place.name_mm || place.name_en} ကို ဖယ်ရန်` : `${place.name_mm || place.name_en} ကို စာရင်းထဲ ထည့်ရန်`} onClick={()=>toggleTripStop(place.id)}>{tripIds.includes(place.id) ? '✓' : '+'}</button>
+          </div>
+        ) : (
+          <button key={place.id} type="button" onClick={()=>showPlaceOnMap(place.id)}><span>{place.name_mm || place.name_en}</span><small>{distance.toFixed(1)} km</small></button>
+        ))}
         {nearby.length===0 && <span className="nearby-empty">{personal ? 'ရွေးထားသည့် အကွာအဝေးနှင့် အမျိုးအစားအတွင်း နေရာမရှိပါ။' : 'ဤစစ်ထုတ်မှုတွင် နေရာမရှိပါ။'}</span>}
       </div>
     </section>
-    {personal && tripStops.length > 0 && <section className="road-panel" aria-labelledby="road-panel-title">
-      <div className="road-controls">
-        <h2 id="road-panel-title">လမ်းကြောင်းတွက်ရန်</h2>
-        <div className="road-modes" role="group" aria-label="သွားလာပုံ">
-          {(Object.keys(travelModes) as TravelMode[]).map(mode => (
-            <button key={mode} type="button" aria-pressed={travelMode === mode} onClick={() => setTravelMode(mode)}>
-              {travelModes[mode]}
-            </button>
-          ))}
-        </div>
-        <button className="calculate-route" type="button" disabled={!online || tripStops.length > maxRoadStops || currentRoad?.status === 'loading'} onClick={calculateRoadRoute}>
-          {currentRoad?.status === 'loading' ? 'တွက်နေသည်…' : roadRoute ? 'ပြန်တွက်ရန်' : 'လမ်းကြောင်းဖော်ရန်'}
-        </button>
-        <button className="trip-fit-toggle" type="button" aria-pressed={showWholeTrip} onClick={() => {
-          setFocusTarget(undefined);
-          setShowWholeTrip(value => !value);
-        }}>{showWholeTrip ? 'အနီးပတ်ဝန်းကျင်ပြန်ကြည့်' : 'ခရီးစဉ်တစ်ခုလုံး ကြည့်ရန်'}</button>
-      </div>
-      <div className="road-status" role="status">
-        {roadRoute && <p className="road-summary"><strong>လမ်းအတိုင်း {roadRoute.distanceKm.toFixed(1)} km</strong><span>ခန့်မှန်း {travelTime(roadRoute.durationSeconds)}</span></p>}
-        {!online && <p>လမ်းကြောင်းအသစ် တွက်ဖို့ အင်တာနက်လိုပါတယ်။</p>}
-        {online && tripStops.length > maxRoadStops && <p>လမ်းကြောင်းတွက်ရန် သွားမယ့်နေရာ {maxRoadStops} ခုအထိ ရွေးပါ။</p>}
-        {online && currentRoad?.status === 'error' && <p>{roadErrors[currentRoad.code] || roadErrors.unavailable}</p>}
-      </div>
-    </section>}
     <section className="content-grid">
     <div className="left-column">
       {personal ? <section className="personal-plan" aria-labelledby="personal-plan-title">
-        <h2 id="personal-plan-title">သွားမယ့်စာရင်း ({tripStops.length})</h2>
-        {tripStops.length === 0 ? <p>သွားချင်တဲ့နေရာကို ရွေးပြီး အသေးစိတ်မှာ စာရင်းထဲ ထည့်နိုင်ပါတယ်။</p> :
+        <h2 id="personal-plan-title">ကိုယ်ပိုင်ခရီးစဉ် ({tripStops.length})</h2>
+        {tripStops.length === 0 ? <p>အနီးဆုံးနေရာမှ <strong>+</strong> နှိပ်၍ သို့မဟုတ် မြေပုံပေါ်မှ နေရာရွေးပြီး ထည့်နိုင်ပါသည်။</p> :
           <>
+          <div className="road-panel-inline">
+            <div className="road-modes" role="group" aria-label="သွားလာပုံ">
+              {(Object.keys(travelModes) as TravelMode[]).map(mode => (
+                <button key={mode} type="button" aria-pressed={travelMode === mode} onClick={() => setTravelMode(mode)}>
+                  {travelModes[mode]}
+                </button>
+              ))}
+            </div>
+            <div className="road-action-row">
+              <button className="calculate-route" type="button" disabled={!online || tripStops.length > maxRoadStops || currentRoad?.status === 'loading'} onClick={calculateRoadRoute}>
+                {currentRoad?.status === 'loading' ? 'တွက်နေသည်…' : roadRoute ? 'ပြန်တွက်ရန်' : 'လမ်းကြောင်းဖော်ရန်'}
+              </button>
+              <button className="trip-fit-toggle" type="button" aria-pressed={showWholeTrip} onClick={() => {
+                setFocusTarget(undefined);
+                setShowWholeTrip(value => !value);
+              }}>{showWholeTrip ? 'အနီးပတ်ဝန်းကျင်' : 'ခရီးစဉ်တစ်ခုလုံး'}</button>
+            </div>
+            <div className="road-status" role="status">
+              {roadRoute && <p className="road-summary"><strong>လမ်းအတိုင်း {roadRoute.distanceKm.toFixed(1)} km</strong><span>ခန့်မှန်း {formatMinutes(totalLegMinutes(roadRoute.legs))}</span></p>}
+              {!online && <p>လမ်းကြောင်းအသစ် တွက်ဖို့ အင်တာနက်လိုပါတယ်။</p>}
+              {online && tripStops.length > maxRoadStops && <p>လမ်းကြောင်းတွက်ရန် သွားမယ့်နေရာ {maxRoadStops} ခုအထိ ရွေးပါ။</p>}
+              {online && currentRoad?.status === 'error' && <p>{roadErrors[currentRoad.code] || roadErrors.unavailable}</p>}
+            </div>
+          </div>
           <p>{roadRoute ? 'တစ်ဆင့်ချင်း လမ်းအတိုင်း အကွာအဝေးနှင့် ခန့်မှန်းကြာချိန်' : 'တစ်ဆင့်ချင်း မျဉ်းဖြောင့်အကွာအဝေး'}</p>
           <ol>{tripStops.map((place,index) => {
             const name = place.name_mm || place.name_en;
@@ -416,8 +437,8 @@ export default function Guide() {
             return <li key={place.id}>
               <button type="button" className="plan-place" onClick={()=>showPlaceDetails(place.id)}>{name}</button>
               <small className="plan-leg">{index === 0 ? 'စတင်မည့်နေရာမှ' : `နေရာ ${index} မှ`} · {(leg?.distanceKm ?? km([from.lat,from.lng], [place.lat,place.lng])).toFixed(1)} km{leg && ` · ${travelTime(leg.durationSeconds)}`}</small>
-              <a href={directionsTo(place, from)} target="_blank" rel="noreferrer" aria-label={`${name} သို့ လမ်းညွှန်`}>လမ်းညွှန် ↗</a>
               <div className="plan-actions">
+                <a href={directionsTo(place, from)} target="_blank" rel="noreferrer" aria-label={`${name} သို့ လမ်းညွှန်`}>လမ်းညွှန် ↗</a>
                 <button type="button" disabled={index===0} onClick={()=>moveTripStop(index,-1)} aria-label={`${name} ကို အပေါ်ရွှေ့ရန်`}>↑</button>
                 <button type="button" disabled={index===tripStops.length-1} onClick={()=>moveTripStop(index,1)} aria-label={`${name} ကို အောက်ရွှေ့ရန်`}>↓</button>
                 <button type="button" onClick={()=>toggleTripStop(place.id)} aria-label={`${name} ကို စာရင်းမှ ဖယ်ရန်`}>ဖယ်ရန်</button>
@@ -437,27 +458,27 @@ export default function Guide() {
     <div className={[online ? 'map-wrap' : 'map-wrap map-wrap-offline', mapFullscreen ? 'map-wrap-fullscreen' : ''].filter(Boolean).join(' ')}>
       <div className="map-filter">{categories.map(f=><button key={f.id} className={filter===f.id?'active':''} onClick={()=>chooseCategory(f.id)} aria-pressed={filter===f.id}>{categoryColors[f.id] && <span className="category-dot" style={{backgroundColor:categoryColors[f.id]}} />}{f.label}</button>)}</div>
       <div className="location-control">
-        <button type="button" onClick={toggleLocation} aria-pressed={locating}>{locating ? '● တည်နေရာ · ပိတ်ရန်' : '◎ ကျွန်ုပ်၏တည်နေရာ'}</button>
+        <button type="button" onClick={toggleLocation} aria-pressed={locating}>{locating ? '● တည်နေရာ · ပိတ်' : '◎ တည်နေရာ'}</button>
         {userLocation && <button type="button" onClick={()=>{setFocusTarget(undefined);setLocationCenterTick(t=>t+1)}}>◎ ကျွန်ုပ်နေရာ</button>}
-        {userLocation && <button type="button" onClick={()=>{setFocusTarget(undefined);setBaganCenterTick(t=>t+1)}}>⌂ ပုဂံသို့</button>}
-        <button type="button" className="fullscreen-toggle" onClick={()=>setMapFullscreen(v=>!v)} aria-pressed={mapFullscreen}>{mapFullscreen ? '✕ ပိတ်ရန်' : '⛶ အပြည့်ကြည့်ရန်'}</button>
+        {userLocation && <button type="button" onClick={()=>{setFocusTarget(undefined);setBaganCenterTick(t=>t+1)}}>⌂ ပုဂံ</button>}
+        <button type="button" className="fullscreen-toggle" onClick={()=>setMapFullscreen(v=>!v)} aria-pressed={mapFullscreen}>{mapFullscreen ? '✕ ပိတ်ရန်' : '⛶ အပြည့်'}</button>
         {locationMessage && <span role="status">{locationMessage}</span>}
         {userLocation && !locationMessage && <span role="status">GPS ±{Math.round(userLocation.accuracy)}m · ဟိုတယ်မှ {km([userLocation.lat,userLocation.lng],[hotel.lat,hotel.lng]).toFixed(1)} km</span>}
       </div>
       {(personal ? nearby.length===0 : visible.length===0) && filter!=='all' && <div className="map-empty">ဤအမျိုးအစားတွင် နေရာမရှိပါ။</div>}
       {online ? <BaganMap key={hotelId+(personal?'personal':routeId)} hotel={hotel} roundTrip={!personal && !!ride} places={mapPlaces} route={mapRoute} tripStops={personal ? tripStops : noRoute} areaBounds={mapBounds} roadLines={roadLines} selected={selected.id} onSelect={selectMapPlace} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} fullscreen={mapFullscreen} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} /> : <OfflineMap hotel={hotel} routeId={personal?'personal':route.id} roundTrip={!personal && !!ride} places={mapPlaces} route={mapRoute} tripStops={personal ? tripStops : noRoute} areaBounds={mapBounds} roadLines={roadLines} selected={selected.id} onSelect={selectMapPlace} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} fullscreen={mapFullscreen} />}
-      {selected && <div className="fullscreen-selected-bar"><span><strong>{selected.name_mm || selected.name_en}</strong><small>{selected.name_en} · ဟိုတယ်မှ {km([selected.lat,selected.lng],[hotel.lat,hotel.lng]).toFixed(1)} km</small></span><button type="button" onClick={()=>{setMapFullscreen(false);requestAnimationFrame(()=>document.querySelector('.drawer')?.scrollIntoView({block:'start',behavior:'smooth'}))}}>အသေးစိတ်</button></div>}
+      {selected && <div className="fullscreen-selected-bar"><span><strong>{selected.name_mm || selected.name_en}</strong><small>{selected.name_en} · ဟိုတယ်မှ {km([selected.lat,selected.lng],[hotel.lat,hotel.lng]).toFixed(1)} km</small></span><div className="selected-bar-actions">{personal && <button type="button" className="selected-bar-add" aria-pressed={tripIds.includes(selected.id)} onClick={()=>toggleTripStop(selected.id)}>{tripIds.includes(selected.id) ? '✓ ပြီး' : '+ ထည့်'}</button>}<button type="button" onClick={()=>{setMapFullscreen(false);requestAnimationFrame(()=>document.querySelector('.drawer')?.scrollIntoView({block:'start',behavior:'smooth'}))}}>အသေးစိတ်</button></div></div>}
       <p className="map-caption"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · လမ်းအခြေအနေကို ဒေသခံများထံ စစ်ဆေးပါ။</p>
     </div>
-    <aside className="drawer">{selected && <>{selected.verified && <div className="drawer-top"><span className="badge verified">စစ်ဆေးပြီး</span></div>}<p className="eyebrow">{selected.zone.replace('_',' ')} · {selected.category==='temple'?'ဘုရား':selected.category==='hotel'?'ဟိုတယ်':selected.category==='restaurant'?'စားသောက်ဆိုင်':'နေရာ'}</p><h2>{selected.name_mm || selected.name_en}</h2><div className="place-actions">
+    <aside className="drawer">{selected && <>{selected.verified && <div className="drawer-top"><span className="badge verified">စစ်ဆေးပြီး</span></div>}<p className="eyebrow">{zoneLabels[selected.zone] || selected.zone} · {categoryLabels[selected.category] || 'နေရာ'}</p><h2>{selected.name_mm || selected.name_en}</h2>{selected.name_mm && <p className="burmese secondary-name">{selected.name_en}</p>}<div className="place-actions">
       {personal && <>
-        <button type="button" className="favorite-button" onClick={()=>toggleTripStop(selected.id)} aria-pressed={tripIds.includes(selected.id)}>{tripIds.includes(selected.id) ? '✓ သွားမယ့်စာရင်းထဲ ထည့်ပြီး' : '+ သွားမယ့်စာရင်းထဲ ထည့်ရန်'}</button>
+        <button type="button" className="favorite-button primary-action" onClick={()=>toggleTripStop(selected.id)} aria-pressed={tripIds.includes(selected.id)}>{tripIds.includes(selected.id) ? '✓ စာရင်းထဲ ထည့်ပြီး' : '+ စာရင်းထဲ ထည့်ရန်'}</button>
         {selected.id !== tripStart.id && <button type="button" className="favorite-button" onClick={()=>{
           selectTripStart(selected.id);
           document.querySelector('.nearby')?.scrollIntoView({block:'start',behavior:'smooth'});
         }}>ဒီနေရာအနီး ကြည့်ရန်</button>}
       </>}
-      <button className="favorite-button" onClick={()=>toggleFavorite(selected.id)} aria-pressed={favorites.includes(selected.id)}>{favorites.includes(selected.id)?'★ သိမ်းထားပြီး':'☆ အကြိုက်ဆုံးထဲ သိမ်းရန်'}</button><button className="favorite-button" onClick={()=>toggleVisited(selected.id)} aria-pressed={visited.includes(selected.id)}>{visited.includes(selected.id)?'✓ သွားပြီး':'○ သွားပြီးဟု မှတ်ရန်'}</button></div>{selected.name_mm && <p className="burmese secondary-name">{selected.name_en}</p>}{selected.photo && <figure className="my-4">
+      <button className="favorite-button" onClick={()=>toggleFavorite(selected.id)} aria-pressed={favorites.includes(selected.id)}>{favorites.includes(selected.id)?'★ သိမ်းပြီး':'☆ သိမ်းရန်'}</button><button className="favorite-button" onClick={()=>toggleVisited(selected.id)} aria-pressed={visited.includes(selected.id)}>{visited.includes(selected.id)?'✓ သွားပြီး':'○ သွားပြီး'}</button></div>{selected.photo && <figure className="my-4">
       <img className="w-full rounded" src={selected.photo.src} alt={selected.id==='myazedi_pagoda'?'Myazedi inscription':selected.name_en}/>
     <figcaption className="mt-1 text-xs"><a className="underline" href={selected.photo.source} target="_blank" rel="noreferrer">{selected.photo.author} · မူရင်းပုံ</a> · <a className="underline" href={selected.photo.license_url} target="_blank" rel="noreferrer">{selected.photo.license}</a></figcaption>
     </figure>}

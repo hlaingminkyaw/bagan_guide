@@ -74,7 +74,7 @@ export async function POST(request: Request) {
           const place = places.get(id)!;
           return { lat: place.lat, lon: place.lng, type: 'break' };
         }),
-        costing: mode,
+        costing: mode === 'ebike' ? 'bicycle' : mode,
         units: 'kilometers',
         directions_type: 'none',
       }));
