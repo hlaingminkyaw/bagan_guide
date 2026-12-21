@@ -7,6 +7,16 @@ const demoRouteUrl = 'https://valhalla1.openstreetmap.de/route';
 const maxLocationsPerRequest = 10;
 let lastDemoRequest = -Infinity;
 
+type Waypoint = { lat: number; lng: number };
+
+function inBaganBounds(lat: number, lng: number) {
+  return lat >= 20.9 && lat <= 21.35 && lng >= 94.65 && lng <= 95.15;
+}
+
+function samePoint(a: Waypoint, b: Waypoint) {
+  return Math.abs(a.lat - b.lat) < 1e-6 && Math.abs(a.lng - b.lng) < 1e-6;
+}
+
 function error(code: string, status: number) {
   return Response.json({ error: code }, { status });
 }
@@ -119,11 +129,10 @@ function readLeg(leg: ValhallaLeg): RoadLeg {
   return { distanceKm, durationSeconds, points: decodeShape(leg.shape) };
 }
 
-function buildLocation(id: string, strictRoadOnly: boolean) {
-  const place = places.get(id)!;
+function buildLocation(point: Waypoint, strictRoadOnly: boolean) {
   return {
-    lat: place.lat,
-    lon: place.lng,
+    lat: point.lat,
+    lon: point.lng,
     type: 'break',
     radius: 100,
     search_filter: strictRoadOnly
@@ -163,7 +172,7 @@ class RouteApiError extends Error {
 async function fetchValhallaChunk(
   endpoint: URL,
   isDemoServer: boolean,
-  chunkIds: string[],
+  chunkPoints: Waypoint[],
   mode: TravelMode,
   strictIndices: Set<number>,
   signal: AbortSignal,
@@ -180,7 +189,7 @@ async function fetchValhallaChunk(
 
   const { costing, costing_options } = costingForMode(mode);
   const payload = {
-    locations: chunkIds.map((id, index) => buildLocation(id, strictIndices.has(index))),
+    locations: chunkPoints.map((point, index) => buildLocation(point, strictIndices.has(index))),
     costing,
     costing_options,
     units: 'kilometers',
@@ -202,24 +211,54 @@ async function fetchValhallaChunk(
   if (!upstream.ok) throw new RouteApiError('unavailable', 502);
 
   const { trip }: ValhallaResponse = await upstream.json();
-  if (!Array.isArray(trip?.legs) || trip.legs.length !== chunkIds.length - 1) {
+  if (!Array.isArray(trip?.legs) || trip.legs.length !== chunkPoints.length - 1) {
     throw new RouteApiError('unavailable', 502);
   }
   return trip.legs;
 }
 
 export async function POST(request: Request) {
-  const body: { ids?: unknown; mode?: unknown } | null = await request.json().catch(() => null);
+  const body: { ids?: unknown; mode?: unknown; start?: unknown } | null = await request.json().catch(() => null);
   const ids = body?.ids;
   const mode = body?.mode;
-  if (!Array.isArray(ids) || ids.length < 2 || ids.length > maxRoadStops + 1 ||
+  const rawStart = body?.start;
+
+  let customStart: Waypoint | undefined;
+  if (rawStart !== undefined) {
+    if (
+      typeof rawStart !== 'object' || rawStart === null ||
+      typeof (rawStart as { lat?: unknown }).lat !== 'number' ||
+      typeof (rawStart as { lng?: unknown }).lng !== 'number' ||
+      !Number.isFinite((rawStart as { lat: number }).lat) ||
+      !Number.isFinite((rawStart as { lng: number }).lng)
+    ) {
+      return error('invalid-trip', 400);
+    }
+    const startLat = (rawStart as { lat: number }).lat;
+    const startLng = (rawStart as { lng: number }).lng;
+    if (!inBaganBounds(startLat, startLng)) {
+      return error('outside-bagan', 422);
+    }
+    customStart = { lat: startLat, lng: startLng };
+  }
+
+  const minIds = customStart ? 1 : 2;
+  const maxIds = customStart ? maxRoadStops : maxRoadStops + 1;
+  if (!Array.isArray(ids) || ids.length < minIds || ids.length > maxIds ||
       !ids.every(id => typeof id === 'string' && places.has(id)) ||
       typeof mode !== 'string' || !Object.hasOwn(travelModes, mode)) {
     return error('invalid-trip', 400);
   }
 
   const travelMode = mode as TravelMode;
-  const distinctVisits = ids.filter((id, index) => index === 0 || id !== ids[index - 1]);
+  const allPoints: Waypoint[] = [
+    ...(customStart ? [customStart] : []),
+    ...ids.map(id => {
+      const place = places.get(id)!;
+      return { lat: place.lat, lng: place.lng };
+    }),
+  ];
+  const distinctVisits = allPoints.filter((point, index) => index === 0 || !samePoint(point, allPoints[index - 1]));
   const legsFromService: RoadLeg[] = [];
 
   try {
@@ -227,7 +266,7 @@ export async function POST(request: Request) {
       const endpoint = new URL(process.env.VALHALLA_ROUTE_URL || demoRouteUrl);
       const isDemoServer = endpoint.hostname === new URL(demoRouteUrl).hostname;
 
-      const chunks: string[][] = [];
+      const chunks: Waypoint[][] = [];
       for (let start = 0; start < distinctVisits.length - 1; start += maxLocationsPerRequest - 1) {
         chunks.push(distinctVisits.slice(start, start + maxLocationsPerRequest));
       }
@@ -272,7 +311,7 @@ export async function POST(request: Request) {
     }
 
     let legIndex = 0;
-    const legs = ids.slice(1).map((id, index) => id === ids[index]
+    const legs = allPoints.slice(1).map((point, index) => samePoint(point, allPoints[index])
       ? { distanceKm: 0, durationSeconds: 0, points: [] }
       : legsFromService[legIndex++]);
     const result: RoadRoute = {

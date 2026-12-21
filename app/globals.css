@@ -83,21 +83,19 @@ html{background:#18352d}
 .plan-actions button{min-height:44px;min-width:44px;padding:6px 12px;border:1px solid #c9c2b4;border-radius:10px;background:#fffdf8;color:#18352d;font-size:12px}
 .plan-actions button:disabled{opacity:.4}
 .road-panel-inline{padding:12px;margin:0 0 14px;border:1px solid #dcd5c7;border-radius:10px;background:#fffdf8;display:grid;gap:10px}
-.road-modes{display:flex;flex-wrap:wrap;gap:6px}
+.road-modes,.road-origin-modes{display:flex;flex-wrap:wrap;gap:6px}
 .road-action-row{display:flex;flex-wrap:wrap;gap:8px}
-.road-modes button,.calculate-route,.trip-fit-toggle{border:1px solid #c9c2b4;border-radius:10px;padding:8px 12px;font-size:12px;min-height:44px;background:#fffdf8;color:#18352d}
-.road-modes button[aria-pressed="true"]{background:#e4eee7;border-color:#18352d;color:#18352d;font-weight:700}
+.road-modes button,.road-origin-modes button,.calculate-route,.trip-fit-toggle{border:1px solid #c9c2b4;border-radius:10px;padding:8px 12px;font-size:12px;min-height:44px;background:#fffdf8;color:#18352d}
+.road-modes button[aria-pressed="true"],.road-origin-modes button[aria-pressed="true"]{background:#e4eee7;border-color:#18352d;color:#18352d;font-weight:700}
 .trip-fit-toggle[aria-pressed="true"]{background:#e4eee7;border-color:#18352d;font-weight:600}
 .calculate-route{background:#18352d;border-color:#18352d;color:#f8f2e8;font-weight:700}
 .calculate-route:disabled{opacity:.5}
 .road-status p{margin:0;font-size:12px;line-height:1.65;color:#526961}
 .road-summary{display:flex;flex-wrap:wrap;gap:4px 14px}
 .road-summary strong{color:#18352d}
-.include-start-toggle{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.5;color:#18352d;cursor:pointer;min-height:36px}
-.include-start-toggle input{width:16px;height:16px;accent-color:#18352d;flex:0 0 auto}
-.start-route-hint{margin:0;font-size:12px;color:#526961}
-.start-route-hint strong{color:#18352d}
 .plan-start-row{display:flex;align-items:center;gap:6px;margin:0 0 8px;padding:6px 10px;border-radius:8px;background:#f4efe4;font-size:12px;color:#526961}
+.plan-start-row.is-gps{background:#e8f1fb;color:#1b4f8c}
+.plan-start-row.is-gps strong{color:#1b4f8c}
 .plan-start-row button{border:0;background:transparent;padding:0;color:#18352d;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px}
 .along-route-box{margin:0 0 14px;padding:10px 12px;border:1px solid #dcd5c7;border-radius:10px;background:#faf5eb}
 .along-route-box strong{display:block;font-size:12px;color:#18352d;margin-bottom:8px}
