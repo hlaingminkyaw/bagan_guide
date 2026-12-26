@@ -1537,6 +1537,26 @@
       "lat": 21.1325562,
       "lng": 94.8619504,
       "source": "https://www.openstreetmap.org/node/5153546687"
+    },
+    {
+      "id": "nat_thamee_kan_bar",
+      "name_en": "Nat Thamee Kan Bar (Fairy Cliff)",
+      "name_mm": "နတ်သမီးကမ်းပါး",
+      "zone": "nyaung_u",
+      "category": "viewpoint",
+      "climb_allowed": false,
+      "history_short": "Scenic riverbank cliff overlooking the Ayeyarwady River in Nyaung-U, popular for river and sunset views.",
+      "best_time": "Sunset",
+      "entry_fee_note": "Confirm local access and cliffside safety on arrival.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.2082489,
+      "lng": 94.9290137,
+      "source": "https://www.google.com/maps/place/%E1%80%94%E1%80%90%E1%80%BA%E1%80%9E%E1%80%99%E1%80%AE%E1%80%B8%E1%80%80%E1%80%99%E1%80%BA%E1%80%B8%E1%80%95%E1%80%AB%E1%80%B8/@21.2082489,94.9290137,17z",
+      "history_mm": "ညောင်ဦးမြို့ သကျမုနိဘုရားအနီး ဧရာဝတီမြစ်ကမ်းပါးပေါ်ရှိ ထင်ရှားသော ရှုခင်းသာနေရာဖြစ်ပြီး မြစ်အလှနှင့် နေဝင်ဆည်းဆာရှုခင်းကို ကြည့်ရှုနိုင်သည်။ ကမ်းပါးအစွန်းနှင့် မြေပြိုနိုင်သည့်နေရာများကို သတိပြုသွားလာပါ။",
+      "history_sources": [
+        "https://www.google.com/maps/place/%E1%80%94%E1%80%90%E1%80%BA%E1%80%9E%E1%80%99%E1%80%AE%E1%80%B8%E1%80%80%E1%80%99%E1%80%BA%E1%80%B8%E1%80%95%E1%80%AB%E1%80%B8/@21.2082489,94.9290137,17z"
+      ]
     }
   ],
   "hotels": [
