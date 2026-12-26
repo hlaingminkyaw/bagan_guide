@@ -110,11 +110,12 @@ export default function Guide() {
   const [query, setQuery] = useState('');
   const [online, setOnline] = useState(true);
   const [userLocation, setUserLocation] = useState<{lat:number;lng:number;accuracy:number}>();
-  const [focusTarget, setFocusTarget] = useState<{lat:number;lng:number}>();
+  const [focusTarget, setFocusTarget] = useState<{lat:number;lng:number;tick:number}>();
   const [locationMessage, setLocationMessage] = useState('');
   const [locating, setLocating] = useState(false);
   const [locationCenterTick, setLocationCenterTick] = useState(0);
   const [baganCenterTick, setBaganCenterTick] = useState(0);
+  const [categoryFitTick, setCategoryFitTick] = useState(0);
   const [mapFullscreen, setMapFullscreen] = useState(false);
   const locationWatch = useRef<number | null>(null);
   const gotFirstLock = useRef(false);
@@ -301,10 +302,16 @@ export default function Guide() {
   const categoryPlaces = useMemo(() => data.places.filter(p =>
     filter === 'all' || (filter === 'favorites' ? favorites.includes(p.id) : p.category === filter)
   ), [filter, favorites]);
-  const searchMatches = (personal ? data.places : categoryPlaces).filter(p =>
-    `${p.name_mm || ''} ${p.name_en}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())
-  );
-  const visible = personal ? categoryPlaces : searchMatches;
+  const searchMatches = useMemo(() => {
+    const raw = query.trim().toLocaleLowerCase();
+    if (!raw) return data.places;
+    const compact = raw.replace(/\s+/g, '');
+    return data.places.filter(p => {
+      const hay = `${p.name_mm || ''} ${p.name_en}`.toLocaleLowerCase();
+      return hay.includes(raw) || hay.replace(/\s+/g, '').includes(compact);
+    });
+  }, [query]);
+  const visible = categoryPlaces;
   const nearby = useMemo(() => {
     const origin = personal ? tripStart : userLocation ?? hotel;
     const results = visible
@@ -317,13 +324,14 @@ export default function Guide() {
     const base = personal
       ? ((showWholeTrip || roadLines) ? [tripStart, ...visible] : [tripStart, ...nearby.map(result => result.place)])
       : visible;
+    const withSelected = selected ? [...base, selected] : base;
     const seen = new Set<string>();
-    return base.filter(place => {
+    return withSelected.filter(place => {
       if (place.id === hotelId || seen.has(place.id)) return false;
       seen.add(place.id);
       return true;
     });
-  }, [personal, showWholeTrip, roadLines, tripStart, visible, nearby, hotelId]);
+  }, [personal, showWholeTrip, roadLines, tripStart, visible, nearby, selected, hotelId]);
   const alongRoutePlaces = useMemo(() => {
     if (!personal || !roadLines || roadLines.length === 0) return noRoute;
     const excluded = new Set<string>(routeIds);
@@ -483,14 +491,18 @@ export default function Guide() {
   function showPlaceOnMap(id:string) {
     const place=data.places.find(item=>item.id===id);
     if (!place) return;
+    if (filter !== 'all' && (filter === 'favorites' ? !favorites.includes(id) : place.category !== filter)) {
+      setFilter('all');
+    }
     setSelectedId(id);
-    setFocusTarget({lat:place.lat,lng:place.lng});
+    setFocusTarget({lat:place.lat,lng:place.lng,tick:Date.now()});
     if (window.matchMedia('(max-width: 600px)').matches) requestAnimationFrame(()=>document.querySelector('.map-wrap')?.scrollIntoView({block:'start',behavior:'smooth'}));
   }
   function chooseCategory(next:Category) {
     setFilter(next);
     setQuery('');
     setFocusTarget(undefined);
+    setCategoryFitTick(t => t + 1);
     const first=data.places.find(place=>next==='favorites'?favorites.includes(place.id):next==='all'||place.category===next);
     if (!personal && first && next!=='all') setSelectedId(first.id);
   }
@@ -535,12 +547,25 @@ export default function Guide() {
     </section>
     <section className="place-search" aria-label="နေရာရှာဖွေရန်">
       <label htmlFor="place-query">နေရာရှာရန်</label>
-      <input id="place-query" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder={personal ? 'နေရာရှာရန်' : 'ဘုရားအမည် (မြန်မာ / English)'} />
+      <input
+        id="place-query"
+        type="search"
+        value={query}
+        onChange={e=>setQuery(e.target.value)}
+        onKeyDown={e=>{
+          if (e.key === 'Enter' && query.trim() && searchMatches.length > 0) {
+            e.preventDefault();
+            showPlaceOnMap(searchMatches[0].id);
+            setQuery('');
+          }
+        }}
+        placeholder={personal ? 'နေရာရှာရန်' : 'ဘုရားအမည် (မြန်မာ / English)'}
+      />
       <span>{searchMatches.length} နေရာ</span>
       {query.trim() && <div className="search-results">
         {(personal ? searchMatches : searchMatches.slice(0,8)).map(p=><button key={p.id} type="button" onClick={()=>{
-          if (personal && tripIds.length === 0) selectTripStart(p.id);
-          else { showPlaceOnMap(p.id); setQuery(''); }
+          showPlaceOnMap(p.id);
+          setQuery('');
         }}>{p.name_mm || p.name_en}{p.name_mm && <small>{p.name_en}</small>}</button>)}
         {searchMatches.length===0 && <p>ရှာဖွေမှုနှင့် ကိုက်ညီသည့်နေရာ မရှိပါ။</p>}
       </div>}
@@ -722,7 +747,7 @@ export default function Guide() {
         {userLocation && !locationMessage && <span role="status">GPS ±{Math.round(userLocation.accuracy)}m · ဟိုတယ်မှ {km([userLocation.lat,userLocation.lng],[hotel.lat,hotel.lng]).toFixed(1)} km</span>}
       </div>
       {(personal ? nearby.length===0 : visible.length===0) && filter!=='all' && <div className="map-empty">ဤအမျိုးအစားတွင် နေရာမရှိပါ။</div>}
-      {online ? <BaganMap key={hotelId+(personal?'personal':routeId)} hotel={hotel} roundTrip={!personal && !!ride} places={mapPlaces} route={mapRoute} tripStops={personal ? tripStops : routePlaces} routeStart={personal && useStartPlace ? tripStart : undefined} alongRoutePlaces={alongRoutePlaces} areaBounds={mapBounds} roadLines={roadLines} selected={selected.id} onSelect={selectMapPlace} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} fullscreen={mapFullscreen} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} /> : <OfflineMap hotel={hotel} routeId={personal?'personal':route.id} roundTrip={!personal && !!ride} places={mapPlaces} route={mapRoute} tripStops={personal ? tripStops : routePlaces} routeStart={personal && useStartPlace ? tripStart : undefined} alongRoutePlaces={alongRoutePlaces} areaBounds={mapBounds} roadLines={roadLines} selected={selected.id} onSelect={selectMapPlace} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} fullscreen={mapFullscreen} />}
+      {online ? <BaganMap key={hotelId+(personal?'personal':routeId)} hotel={hotel} roundTrip={!personal && !!ride} places={mapPlaces} route={mapRoute} tripStops={personal ? tripStops : routePlaces} routeStart={personal && useStartPlace ? tripStart : undefined} alongRoutePlaces={alongRoutePlaces} areaBounds={mapBounds} roadLines={roadLines} selected={selected.id} onSelect={selectMapPlace} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} categoryFitTick={categoryFitTick} fullscreen={mapFullscreen} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} /> : <OfflineMap hotel={hotel} routeId={personal?'personal':route.id} roundTrip={!personal && !!ride} places={mapPlaces} route={mapRoute} tripStops={personal ? tripStops : routePlaces} routeStart={personal && useStartPlace ? tripStart : undefined} alongRoutePlaces={alongRoutePlaces} areaBounds={mapBounds} roadLines={roadLines} selected={selected.id} onSelect={selectMapPlace} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} fullscreen={mapFullscreen} />}
       {selected && <div className="fullscreen-selected-bar"><span><strong>{selected.name_mm || selected.name_en}</strong><small>{selected.name_en} · ဟိုတယ်မှ {km([selected.lat,selected.lng],[hotel.lat,hotel.lng]).toFixed(1)} km</small></span><div className="selected-bar-actions">{personal && <button type="button" className="selected-bar-add" aria-pressed={tripIds.includes(selected.id)} onClick={()=>toggleTripStop(selected.id)}>{tripIds.includes(selected.id) ? '✓ ပြီး' : '+ ထည့်'}</button>}<button type="button" onClick={()=>{setMapFullscreen(false);requestAnimationFrame(()=>document.querySelector('.drawer')?.scrollIntoView({block:'start',behavior:'smooth'}))}}>အသေးစိတ်</button></div></div>}
       <p className="map-caption"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · လမ်းအခြေအနေကို ဒေသခံများထံ စစ်ဆေးပါ။</p>
     </div>

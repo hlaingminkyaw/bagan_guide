@@ -5,7 +5,7 @@ import { OFFLINE_ROAD_CORRIDORS } from './offline-router';
 
 type Point = { id: string; name_en: string; name_mm?: string; lat: number; lng: number; category: string };
 type UserLocation = { lat: number; lng: number; accuracy: number };
-type FocusTarget = { lat: number; lng: number };
+type FocusTarget = { lat: number; lng: number; tick?: number };
 type Camera = { centerLat: number; centerLng: number; scale: number };
 
 const COLORS: Record<string, string> = {

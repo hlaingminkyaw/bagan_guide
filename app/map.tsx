@@ -7,7 +7,7 @@ import type { RoutePoint } from './road-route';
 
 type Point = { id: string; name_en: string; name_mm?: string; lat: number; lng: number; category: string };
 type UserLocation = { lat: number; lng: number; accuracy: number };
-type FocusTarget = { lat: number; lng: number };
+type FocusTarget = { lat: number; lng: number; tick?: number };
 
 const colors: Record<string, string> = {
   temple: '#a14b34',
@@ -110,20 +110,22 @@ function FitMapBounds({ bounds }: { bounds: [number, number][] }) {
 function FocusPlace({ target }: { target?: FocusTarget }) {
   const map = useMap();
   useEffect(() => {
-    if (target) map.flyTo([target.lat, target.lng], Math.max(map.getZoom(), 15), { duration: 0.5 });
+    if (!target) return;
+    map.invalidateSize();
+    map.setView([target.lat, target.lng], Math.max(map.getZoom(), 15), { animate: false });
   }, [target, map]);
   return null;
 }
 
-function FitCategory({ filter, places }: { filter: string; places: Point[] }) {
+function FitCategory({ tick, places }: { tick: number; places: Point[] }) {
   const map = useMap();
-  const previous = useRef(filter);
+  const lastTick = useRef(tick);
   useEffect(() => {
-    if (previous.current === filter) return;
-    previous.current = filter;
+    if (!tick || lastTick.current === tick) return;
+    lastTick.current = tick;
     if (places.length === 1) map.setView([places[0].lat, places[0].lng], 15);
     else if (places.length > 1) map.fitBounds(places.map(place => [place.lat, place.lng] as [number, number]), { padding: [45, 45], maxZoom: 14 });
-  }, [filter, places, map]);
+  }, [tick, places, map]);
   return null;
 }
 
@@ -231,6 +233,7 @@ export default function BaganMap({
   userLocation,
   focusTarget,
   filter,
+  categoryFitTick = 0,
   fullscreen,
   locationCenterTick,
   baganCenterTick,
@@ -250,6 +253,7 @@ export default function BaganMap({
   userLocation?: UserLocation;
   focusTarget?: FocusTarget;
   filter: string;
+  categoryFitTick?: number;
   fullscreen: boolean;
   locationCenterTick: number;
   baganCenterTick: number;
@@ -291,8 +295,8 @@ export default function BaganMap({
       <MapTapSelect places={selectablePlaces} hotel={hotel} origin={origin} onSelect={onSelect} />
       <FollowLocation location={userLocation} tick={locationCenterTick} />
       <CenterBagan origin={origin} route={route} tick={baganCenterTick} areaBounds={areaBounds} />
+      {areaBounds ? <FitMapBounds bounds={areaBounds} /> : <FitCategory tick={categoryFitTick} places={places} />}
       <FocusPlace target={focusTarget} />
-      {areaBounds ? <FitMapBounds bounds={areaBounds} /> : <FitCategory filter={filter} places={places} />}
       <TileLayer
         attribution='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
