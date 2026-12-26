@@ -123,7 +123,7 @@ export default function Guide() {
   const [visited, setVisited] = useState<string[]>([]);
   const [personal, setPersonal] = useState(false);
   const [startId, setStartId] = useState<string>();
-  const [radiusKm, setRadiusKm] = useState(2);
+  const [radiusKm, setRadiusKm] = useState(0);
   const [tripIds, setTripIds] = useState<string[]>([]);
   const [routeOriginMode, setRouteOriginMode] = useState<RouteOriginMode>('stops');
   const [showWholeTrip, setShowWholeTrip] = useState(false);
@@ -282,6 +282,9 @@ export default function Guide() {
   const roadLines = useMemo(() => roadRoute?.legs.map(leg => leg.points).filter(points => points.length > 1), [roadRoute]);
   const areaBounds = useMemo<[number, number][] | undefined>(() => {
     if (!personal) return;
+    if (radiusKm <= 0) {
+      return data.places.map(place => [place.lat, place.lng] as [number, number]);
+    }
     const latOffset = radiusKm * 180 / (6371 * Math.PI);
     const lngOffset = latOffset / Math.cos(tripStart.lat * Math.PI / 180);
     return [
@@ -318,12 +321,11 @@ export default function Guide() {
       .filter(place => place.id !== (personal ? tripStart.id : hotelId) && (filter !== 'all' || place.category !== 'hotel'))
       .map(place => ({place, distance: km([origin.lat, origin.lng], [place.lat, place.lng])}))
       .sort((a,b) => a.distance - b.distance);
-    return personal ? results.filter(result => result.distance <= radiusKm) : results.slice(0,6);
+    if (!personal) return results.slice(0,6);
+    return radiusKm > 0 ? results.filter(result => result.distance <= radiusKm) : results;
   }, [visible, personal, tripStart, userLocation, hotel, hotelId, radiusKm, filter]);
   const mapPlaces = useMemo(() => {
-    const base = personal
-      ? ((showWholeTrip || roadLines) ? [tripStart, ...visible] : [tripStart, ...nearby.map(result => result.place)])
-      : visible;
+    const base = personal ? [tripStart, ...visible] : visible;
     const withSelected = selected ? [...base, selected] : base;
     const seen = new Set<string>();
     return withSelected.filter(place => {
@@ -331,7 +333,7 @@ export default function Guide() {
       seen.add(place.id);
       return true;
     });
-  }, [personal, showWholeTrip, roadLines, tripStart, visible, nearby, selected, hotelId]);
+  }, [personal, tripStart, visible, selected, hotelId]);
   const alongRoutePlaces = useMemo(() => {
     if (!personal || !roadLines || roadLines.length === 0) return noRoute;
     const excluded = new Set<string>(routeIds);
@@ -577,7 +579,7 @@ export default function Guide() {
           <small>{personal ? `${tripStart.name_mm || tripStart.name_en} မှ · ${nearby.length} နေရာ` : userLocation ? 'လက်ရှိ GPS မှ' : 'ဟိုတယ်မှ'} · မျဉ်းဖြောင့်အကွာအဝေး</small>
         </div>
         {personal && <div className="segmented" role="group" aria-label="အနီးပတ်ဝန်းကျင် အကွာအဝေး">
-          {[2,5].map(radius => <button key={radius} type="button" className={radius===radiusKm?'active':''} aria-pressed={radius===radiusKm} onClick={()=>{setFocusTarget(undefined);setShowWholeTrip(false);setRadiusKm(radius)}}>{radius} km</button>)}
+          {[0,2,5].map(radius => <button key={radius} type="button" className={radius===radiusKm?'active':''} aria-pressed={radius===radiusKm} onClick={()=>{setFocusTarget(undefined);setShowWholeTrip(false);setRadiusKm(radius)}}>{radius===0?'အားလုံး':`${radius} km`}</button>)}
         </div>}
       </div>
       <div className="nearby-list">
@@ -746,7 +748,7 @@ export default function Guide() {
         {locationMessage && <span role="status">{locationMessage}</span>}
         {userLocation && !locationMessage && <span role="status">GPS ±{Math.round(userLocation.accuracy)}m · ဟိုတယ်မှ {km([userLocation.lat,userLocation.lng],[hotel.lat,hotel.lng]).toFixed(1)} km</span>}
       </div>
-      {(personal ? nearby.length===0 : visible.length===0) && filter!=='all' && <div className="map-empty">ဤအမျိုးအစားတွင် နေရာမရှိပါ။</div>}
+      {visible.length===0 && filter!=='all' && <div className="map-empty">ဤအမျိုးအစားတွင် နေရာမရှိပါ။</div>}
       {online ? <BaganMap key={hotelId+(personal?'personal':routeId)} hotel={hotel} roundTrip={!personal && !!ride} places={mapPlaces} route={mapRoute} tripStops={personal ? tripStops : routePlaces} routeStart={personal && useStartPlace ? tripStart : undefined} alongRoutePlaces={alongRoutePlaces} areaBounds={mapBounds} roadLines={roadLines} selected={selected.id} onSelect={selectMapPlace} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} categoryFitTick={categoryFitTick} fullscreen={mapFullscreen} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} onTileOffline={() => setOnline(false)} /> : <OfflineMap hotel={hotel} routeId={personal?'personal':route.id} roundTrip={!personal && !!ride} places={mapPlaces} route={mapRoute} tripStops={personal ? tripStops : routePlaces} routeStart={personal && useStartPlace ? tripStart : undefined} alongRoutePlaces={alongRoutePlaces} areaBounds={mapBounds} roadLines={roadLines} selected={selected.id} onSelect={selectMapPlace} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} fullscreen={mapFullscreen} />}
       {selected && <div className="fullscreen-selected-bar"><span><strong>{selected.name_mm || selected.name_en}</strong><small>{selected.name_en} · ဟိုတယ်မှ {km([selected.lat,selected.lng],[hotel.lat,hotel.lng]).toFixed(1)} km</small></span><div className="selected-bar-actions">{personal && <button type="button" className="selected-bar-add" aria-pressed={tripIds.includes(selected.id)} onClick={()=>toggleTripStop(selected.id)}>{tripIds.includes(selected.id) ? '✓ ပြီး' : '+ ထည့်'}</button>}<button type="button" onClick={()=>{setMapFullscreen(false);requestAnimationFrame(()=>document.querySelector('.drawer')?.scrollIntoView({block:'start',behavior:'smooth'}))}}>အသေးစိတ်</button></div></div>}
       <p className="map-caption"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · လမ်းအခြေအနေကို ဒေသခံများထံ စစ်ဆေးပါ။</p>

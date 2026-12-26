@@ -17,6 +17,25 @@ const COLORS: Record<string, string> = {
   landmark: '#676f87',
 };
 
+const MAJOR_PLACE_IDS = new Set([
+  'shwezigon',
+  'ananda',
+  'bu_hpaya',
+  'thatbyinnyu',
+  'dhammayangyi',
+  'sulamani',
+  'htilominlo',
+  'lawkananda',
+  'shwesandaw',
+  'manuha',
+  'tant_kyi_taung',
+  'tu_ywin_taung_pagoda',
+  'nat_thamee_kan_bar',
+  'tha_beik_hmauk',
+  'hgnet_pyit_taung_temple',
+  'mingalarzedi_pagoda',
+]);
+
 const ZONES: { label: string; lat: number; lng: number }[] = [
   { label: 'ညောင်ဦး', lat: 21.196, lng: 94.906 },
   { label: 'ပုဂံဟောင်း', lat: 21.173, lng: 94.863 },
@@ -566,18 +585,21 @@ export default function OfflineMap({
             </g>;
           })}
 
-          {/* Non-overlapping labels for trip stops & intermediate places along the road route */}
-          {(tripStops.length > 0 || alongRoutePlaces.length > 0) && (() => {
+          {/* Non-overlapping labels for trip stops, along-route places, and visible Bagan pagodas */}
+          {(() => {
             type Box = { x1: number; y1: number; x2: number; y2: number };
             const occupied: Box[] = [
               { x1: hotelX - 70, y1: hotelY - 38, x2: hotelX + 70, y2: hotelY + 12 },
+              // Reserve top-right compass badge and bottom-right zoom controls
+              { x1: w - 110, y1: 0, x2: w, y2: 38 },
+              { x1: w - 58, y1: h - 144, x2: w, y2: h },
             ];
             if (selectedPlace && selectedPlace.id !== hotel.id) {
               const [sx, sy] = project(selectedPlace.lat, selectedPlace.lng);
               occupied.push({ x1: sx - 80, y1: sy - 40, x2: sx + 80, y2: sy + 16 });
             }
             const overlaps = (a: Box, b: Box) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
-            const items: { id: string; place: Point; text: string; isStop: boolean }[] = [];
+            const items: { id: string; place: Point; text: string; isStop: boolean; subtle?: boolean }[] = [];
             const seen = new Set<string>();
             tripStops.forEach((p, i) => {
               if (p.id === selected || p.id === hotel.id || seen.has(p.id)) return;
@@ -589,20 +611,31 @@ export default function OfflineMap({
               seen.add(p.id);
               items.push({ id: `a-${p.id}`, place: p, text: p.name_mm || p.name_en, isStop: false });
             });
+            // Show major Bagan pagodas & viewpoints first, then remaining visible places as user zooms in
+            places.forEach(p => {
+              if (!MAJOR_PLACE_IDS.has(p.id) || p.id === selected || p.id === hotel.id || seen.has(p.id)) return;
+              seen.add(p.id);
+              items.push({ id: `m-${p.id}`, place: p, text: p.name_mm || p.name_en, isStop: false, subtle: true });
+            });
+            places.forEach(p => {
+              if (p.id === selected || p.id === hotel.id || seen.has(p.id)) return;
+              seen.add(p.id);
+              items.push({ id: `p-${p.id}`, place: p, text: p.name_mm || p.name_en, isStop: false, subtle: true });
+            });
             return items.map(item => {
               const [px, py] = project(item.place.lat, item.place.lng);
               if (px < 10 || px > w - 30 || py < 14 || py > h - 14) return null;
-              const label = item.text.length > 16 ? item.text.slice(0, 15) + '…' : item.text;
-              const boxW = Math.min(140, Math.max(54, label.length * 7.2 + 14));
-              const bx = Math.max(6, Math.min(w - boxW - 6, px + 14));
+              const label = item.text.length > 15 ? item.text.slice(0, 14) + '…' : item.text;
+              const boxW = Math.min(132, Math.max(52, label.length * 7.0 + 12));
+              const bx = Math.max(6, Math.min(w - boxW - 6, px + 12));
               const by = Math.max(6, Math.min(h - 24, py - 10));
-              const box: Box = { x1: bx, y1: by, x2: bx + boxW, y2: by + 19 };
+              const box: Box = { x1: bx, y1: by, x2: bx + boxW, y2: by + 18 };
               if (occupied.some(o => overlaps(o, box))) return null;
-              occupied.push({ x1: box.x1 - 3, y1: box.y1 - 3, x2: box.x2 + 3, y2: box.y2 + 3 });
+              occupied.push({ x1: box.x1 - 4, y1: box.y1 - 4, x2: box.x2 + 4, y2: box.y2 + 4 });
               return (
                 <g key={item.id} pointerEvents="none">
-                  <rect x={bx} y={by} width={boxW} height={19} rx={5} fill={item.isStop ? '#18352d' : '#fffdf8'} fillOpacity={0.94} stroke={item.isStop ? '#fffdf8' : '#18352d'} strokeOpacity={item.isStop ? 0.85 : 0.35} strokeWidth={1} />
-                  <text x={bx + boxW / 2} y={by + 13} fill={item.isStop ? '#f8f2e8' : '#18352d'} fontSize={10} fontWeight={600} textAnchor="middle">{label}</text>
+                  <rect x={bx} y={by} width={boxW} height={18} rx={5} fill={item.isStop ? '#18352d' : '#fffdf8'} fillOpacity={item.subtle ? 0.88 : 0.94} stroke={item.isStop ? '#fffdf8' : '#18352d'} strokeOpacity={item.isStop ? 0.85 : item.subtle ? 0.22 : 0.35} strokeWidth={1} />
+                  <text x={bx + boxW / 2} y={by + 12.5} fill={item.isStop ? '#f8f2e8' : '#18352d'} fontSize={item.subtle ? 9.5 : 10} fontWeight={item.subtle ? 500 : 600} textAnchor="middle">{label}</text>
                 </g>
               );
             });
