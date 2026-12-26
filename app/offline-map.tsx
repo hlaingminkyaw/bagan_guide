@@ -90,8 +90,8 @@ function fitCamera(points: [number, number][], w: number, h: number): Camera {
   const maxLng = Math.max(...lngs);
   const spanLat = Math.max(maxLat - minLat, 0.015);
   const spanLng = Math.max((maxLng - minLng) * COS_LAT, 0.015);
-  const usableW = Math.max(120, w - 76);
-  const usableH = Math.max(120, h - 92);
+  const usableW = Math.max(120, w - 108);
+  const usableH = Math.max(120, h - 116);
   const scale = Math.max(MIN_SCALE, Math.min(14000, Math.min(usableW / spanLng, usableH / spanLat)));
   return {
     centerLat: (minLat + maxLat) / 2,

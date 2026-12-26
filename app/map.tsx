@@ -237,6 +237,7 @@ export default function BaganMap({
   fullscreen,
   locationCenterTick,
   baganCenterTick,
+  onTileOffline,
 }: {
   hotel: { id: string; name: string };
   roundTrip: boolean;
@@ -257,7 +258,9 @@ export default function BaganMap({
   fullscreen: boolean;
   locationCenterTick: number;
   baganCenterTick: number;
+  onTileOffline?: () => void;
 }) {
+  const tileStats = useRef({ loaded: 0, errors: 0, tripped: false });
   const line = route.length ? [origin, ...route.map(p => [p.lat, p.lng] as [number, number])] : [];
   if (roundTrip) line.push(origin);
   const selectablePlaces = [...places, ...tripStops, ...(routeStart ? [routeStart] : [])];
@@ -300,6 +303,18 @@ export default function BaganMap({
       <TileLayer
         attribution='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        eventHandlers={{
+          tileload() {
+            tileStats.current.loaded += 1;
+          },
+          tileerror() {
+            tileStats.current.errors += 1;
+            if (!tileStats.current.tripped && tileStats.current.loaded === 0 && tileStats.current.errors >= 4) {
+              tileStats.current.tripped = true;
+              onTileOffline?.();
+            }
+          },
+        }}
       />
       {userLocation && (
         <>
