@@ -47,20 +47,10 @@ const restaurantDirectory = [
   {name:'Queen Restaurant', area:'ညောင်ဦးနှင့် ပုဂံဟောင်းကြား · Wetkyi-Inn', mapQuery:'Queen Restaurant Bagan Myanmar'},
 ];
 const routeTitles: Record<string, string> = {
-  heritage_morning: 'ရှေးဟောင်းဘုရားများ မနက်ခရီးစဉ်',
-  sunset_south: 'တောင်ပိုင်းဘုရားများ ညနေခရီးစဉ်',
-  '7C1DDEED-1B9E-4B54-8AE9-986BB44C42C1': 'ပြတိုက်နှင့် အထင်ကရနေရာများ',
-  '5381343D-1F64-4D39-849A-E889C554B5E6': 'နန်းတော်နှင့် ဗိသုကာလက်ရာများ',
-  'A2B3C4D5-E6F7-4G8H-9I0J-K1L2M3N4O5P6': 'ဘုရားများနှင့် ဧရာဝတီမြစ်ကမ်း',
-  'F1E2D3C4-B5A6-4987-8765-43210FEDCBA9': 'အရှေ့ပိုင်းဘုရားများ',
-  classic_bagan: 'ပုဂံအထင်ကရနေရာများ',
-  temples_and_sunrise: 'ဘုရားများနှင့် နေထွက်ချိန်',
-  temples_and_sunset: 'ဘုရားများနှင့် နေဝင်ချိန်',
-  full_day_bagan: 'ပုဂံတစ်နေ့တာခရီးစဉ်',
+  four_tooth_relics: 'စွယ်တော်လေးဆူ ဘုရားဖူးခရီးစဉ်',
 };
 const routeNotes: Record<string, string> = {
-  heritage_morning: 'လမ်းခင်းထားသောလမ်းများ အများစုဖြစ်ပြီး သဲလမ်းတိုများ ရှိနိုင်သည်။',
-  sunset_south: 'လမ်းအခြေအနေကို မထွက်မီ စစ်ဆေးပြီး မှောင်မီ ဟိုတယ်ပြန်ရောက်ပါ။',
+  four_tooth_relics: 'Bagan Sense Hotel မှ စတင်၍ စွယ်တော်လေးဆူ ဖူးမြော်ရန် ခရီးစဉ်။ တန့်ကြည့်တောင်စေတီသည် ဧရာဝတီမြစ်တစ်ဖက်ကမ်းတွင် ရှိသဖြင့် မြစ်ကူးစက်လှေ/ကားလမ်းနှင့် တောင်တက်ချိန်ကို ကြိုတင်စီစဉ်ပါ။',
 };
 function routeTitle(id: string, title: string) { return routeTitles[id] || title; }
 function routeNote(id: string, note: string) { return routeNotes[id] || note; }
@@ -116,7 +106,7 @@ function directionsTo(destination: Place, origin?: { lat: number; lng: number })
   return `https://www.google.com/maps/dir/?api=1&destination=${destination.lat},${destination.lng}${start}`;
 }
 export default function Guide() {
-  const [hotelId, setHotelId] = useState(data.meta.default_hotel_id); const [routeId, setRouteId] = useState(data.ebike_routes[0].id); const [selectedId, setSelectedId] = useState('ananda'); const [filter, setFilter] = useState<Category>('all');
+  const [hotelId, setHotelId] = useState(data.meta.default_hotel_id); const [routeId, setRouteId] = useState(data.ebike_routes[0].id); const [selectedId, setSelectedId] = useState(data.ebike_routes[0].stops[0].place_id); const [filter, setFilter] = useState<Category>('all');
   const [query, setQuery] = useState('');
   const [online, setOnline] = useState(true);
   const [userLocation, setUserLocation] = useState<{lat:number;lng:number;accuracy:number}>();
@@ -521,7 +511,7 @@ export default function Guide() {
     <section className="controls">
       <div className="trip-mode">
         <div className="segmented" role="group" aria-label="ခရီးစဉ်ပုံစံ">
-          {data.ebike_routes.map(r => <button key={r.id} type="button" className={!personal && r.id===routeId?'active':''} aria-pressed={!personal && r.id===routeId} onClick={()=>selectRoute(r.id)}>{r.period==='morning'?'မနက်ပိုင်း':'ညနေပိုင်း'}</button>)}
+          {data.ebike_routes.map(r => <button key={r.id} type="button" className={!personal && r.id===routeId?'active':''} aria-pressed={!personal && r.id===routeId} onClick={()=>selectRoute(r.id)}>စွယ်တော်လေးဆူ</button>)}
           <button type="button" className={personal?'active':''} aria-pressed={personal} onClick={openPersonalTrip}>ကိုယ်ပိုင်ခရီးစဉ်</button>
         </div>
       </div>
@@ -537,10 +527,10 @@ export default function Guide() {
           <select id="hotel" value={hotelId} onChange={e => setHotelId(e.target.value)}>{data.hotels.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}</select>
           <a className="hotel-return-link" href={returnLink} target="_blank" rel="noreferrer">ဟိုတယ်သို့ လမ်းညွှန် ↗</a>
         </div>
-        {ride ? <>
-          <div className="ride-stat"><b>{loopDistance(ride)} ကီလိုမီတာ</b><span>အသွားအပြန် ခန့်မှန်းအကွာအဝေး</span></div>
-          <div className="ride-stat"><b>မိနစ် {ride.est_duration_min}</b><span>ရပ်နားချိန်ပါ ခန့်မှန်းချက်</span></div>
-        </> : <span>နေရာ {route.stops.length} ခု · ကြာချိန်မတွက်ရသေး</span>}
+        {ride && <>
+          <div className="ride-stat"><b>{loopDistance(ride)} ကီလိုမီတာ</b><span>အသွားအပြန် မျဉ်းဖြောင့်အကွာအဝေး</span></div>
+          <div className="ride-stat"><b>စေတီ {ride.stops.length} ဆူ</b><span>တစ်နေ့တာ · မွန်းမတည့်မီ ဖူးမြော်ရန်</span></div>
+        </>}
       </>}
     </section>
     <section className="place-search" aria-label="နေရာရှာဖွေရန်">
@@ -688,11 +678,36 @@ export default function Guide() {
           })}</ol>
           </>}
       </section> : <>
-        <div className="section-label"><span>{routeTitle(route.id, route.title)}</span><small>နေရာ {route.stops.length} ခု</small></div>
+        <div className="section-label"><span>{routeTitle(route.id, route.title)}</span><small>စေတီ {route.stops.length} ဆူ</small></div>
         {ride && <p className="route-summary-note">{routeNote(ride.id, ride.terrain_note)}</p>}
-        <div className="inline-stop-list">{route.stops.map((s,i)=>{const p=data.places.find(x=>x.id===s.place_id)!; return <button key={i} type="button" onClick={()=>showPlaceDetails(s.place_id)} className={selectedId===s.place_id?'selected':''}><em>{visited.includes(p.id)?'✓':String(i+1).padStart(2,'0')}</em><span>{p.name_mm || p.name_en}</span><i>→</i></button>})}</div>
-        <h2 className="mt-5 mb-2 font-bold text-sm">အခြားခရီးစဉ်များ</h2>
-        {data.reference_routes.map((r,i)=><button key={r.id} type="button" className={'route-card w-full text-left text-sm '+(r.id===routeId?'chosen':'')} onClick={()=>{selectRoute(r.id);setSelectedId(r.stops[0].place_id)}}>{i+1}. {routeTitle(r.id, r.title)} · နေရာ {r.stops.length} ခု</button>)}
+        <div className="pilgrimage-stops">{route.stops.map((s,i)=>{
+          const p=data.places.find(x=>x.id===s.place_id)!;
+          const prev = i === 0 ? hotel : data.places.find(x=>x.id===route.stops[i-1].place_id)!;
+          const dist = km([prev.lat, prev.lng], [p.lat, p.lng]).toFixed(1);
+          const stopNote = 'note' in s ? s.note : '';
+          return <div key={p.id} className={'pilgrimage-stop' + (selectedId===p.id?' selected':'')}>
+            <button type="button" className="pilgrimage-stop-main" onClick={()=>showPlaceDetails(p.id)}>
+              <em>{visited.includes(p.id)?'✓':String(i+1).padStart(2,'0')}</em>
+              <div>
+                <strong>{p.name_mm || p.name_en}</strong>
+                {stopNote && <p>{stopNote}</p>}
+                <small>{i === 0 ? `${hotel.name} မှ` : `နေရာ ${i} မှ`} · {dist} km</small>
+              </div>
+            </button>
+            <div className="pilgrimage-stop-actions">
+              <a href={directionsTo(p, prev)} target="_blank" rel="noreferrer">လမ်းညွှန် ↗</a>
+              <button type="button" onClick={()=>toggleVisited(p.id)} aria-pressed={visited.includes(p.id)}>{visited.includes(p.id)?'✓ ဖူးပြီး':'○ ဖူးပြီးမှတ်ရန်'}</button>
+            </div>
+          </div>;
+        })}</div>
+        <div className="pilgrimage-belief-box" lang="my">
+          <h3>ဖူးမြော်ခြင်းဆိုင်ရာ ယုံကြည်ချက်နှင့် မှတ်သားဖွယ်ရာ</h3>
+          <ul>
+            <li>တစ်နေ့တာအတွင်း (အချို့အယူအဆအရ နေ့မွန်းမတည့်မီ) စေတီလေးဆူစလုံးကို စုံအောင်ဖူးမြော်နိုင်ရန် ကြိုးစားကြပါသည်။</li>
+            <li>ဆုတောင်းပြည့်စေရန် တစ်ဆူချင်းစီတွင် လှူဖွယ်ပစ္စည်းပမာဏ အညီအမျှ ကပ်လှူပြီး တူညီသောဆုကို တောင်းကြသည်ဟု ယုံကြည်ကြပါသည်။</li>
+          </ul>
+          <a href="https://yoyarlay.com/ptnbuhdy/" target="_blank" rel="noreferrer">စွယ်တော်လေးဆူ အကြောင်းအရာ ရင်းမြစ် (Yoyarlay) ↗</a>
+        </div>
       </>}
       <div className="safety"><b>မထွက်ခင် စစ်ရန်</b><p>ဘရိတ်၊ မီး၊ ဘက်ထရီနှင့် အငှား E-bike ပြန်အပ်ချိန် စစ်ဆေးပါ။</p></div>
     </div>
@@ -707,7 +722,7 @@ export default function Guide() {
         {userLocation && !locationMessage && <span role="status">GPS ±{Math.round(userLocation.accuracy)}m · ဟိုတယ်မှ {km([userLocation.lat,userLocation.lng],[hotel.lat,hotel.lng]).toFixed(1)} km</span>}
       </div>
       {(personal ? nearby.length===0 : visible.length===0) && filter!=='all' && <div className="map-empty">ဤအမျိုးအစားတွင် နေရာမရှိပါ။</div>}
-      {online ? <BaganMap key={hotelId+(personal?'personal':routeId)} hotel={hotel} roundTrip={!personal && !!ride} places={mapPlaces} route={mapRoute} tripStops={personal ? tripStops : noRoute} routeStart={personal && useStartPlace ? tripStart : undefined} alongRoutePlaces={alongRoutePlaces} areaBounds={mapBounds} roadLines={roadLines} selected={selected.id} onSelect={selectMapPlace} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} fullscreen={mapFullscreen} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} /> : <OfflineMap hotel={hotel} routeId={personal?'personal':route.id} roundTrip={!personal && !!ride} places={mapPlaces} route={mapRoute} tripStops={personal ? tripStops : noRoute} routeStart={personal && useStartPlace ? tripStart : undefined} alongRoutePlaces={alongRoutePlaces} areaBounds={mapBounds} roadLines={roadLines} selected={selected.id} onSelect={selectMapPlace} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} fullscreen={mapFullscreen} />}
+      {online ? <BaganMap key={hotelId+(personal?'personal':routeId)} hotel={hotel} roundTrip={!personal && !!ride} places={mapPlaces} route={mapRoute} tripStops={personal ? tripStops : routePlaces} routeStart={personal && useStartPlace ? tripStart : undefined} alongRoutePlaces={alongRoutePlaces} areaBounds={mapBounds} roadLines={roadLines} selected={selected.id} onSelect={selectMapPlace} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} fullscreen={mapFullscreen} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} /> : <OfflineMap hotel={hotel} routeId={personal?'personal':route.id} roundTrip={!personal && !!ride} places={mapPlaces} route={mapRoute} tripStops={personal ? tripStops : routePlaces} routeStart={personal && useStartPlace ? tripStart : undefined} alongRoutePlaces={alongRoutePlaces} areaBounds={mapBounds} roadLines={roadLines} selected={selected.id} onSelect={selectMapPlace} origin={[hotel.lat,hotel.lng]} userLocation={userLocation} focusTarget={focusTarget} filter={filter} locationCenterTick={locationCenterTick} baganCenterTick={baganCenterTick} fullscreen={mapFullscreen} />}
       {selected && <div className="fullscreen-selected-bar"><span><strong>{selected.name_mm || selected.name_en}</strong><small>{selected.name_en} · ဟိုတယ်မှ {km([selected.lat,selected.lng],[hotel.lat,hotel.lng]).toFixed(1)} km</small></span><div className="selected-bar-actions">{personal && <button type="button" className="selected-bar-add" aria-pressed={tripIds.includes(selected.id)} onClick={()=>toggleTripStop(selected.id)}>{tripIds.includes(selected.id) ? '✓ ပြီး' : '+ ထည့်'}</button>}<button type="button" onClick={()=>{setMapFullscreen(false);requestAnimationFrame(()=>document.querySelector('.drawer')?.scrollIntoView({block:'start',behavior:'smooth'}))}}>အသေးစိတ်</button></div></div>}
       <p className="map-caption"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · လမ်းအခြေအနေကို ဒေသခံများထံ စစ်ဆေးပါ။</p>
     </div>

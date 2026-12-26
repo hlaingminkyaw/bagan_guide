@@ -113,6 +113,23 @@ html{background:#18352d}
 .offline-trip-stop-marker circle{fill:#18352d;stroke:#fff;stroke-width:2px}
 .offline-trip-stop-marker text{fill:#fff;font-size:13px;font-weight:700}
 .route-summary-note{margin:-6px 0 14px;font-size:12px;line-height:1.75;color:#526961}
+.pilgrimage-stops{display:grid;gap:10px;margin-bottom:14px}
+.pilgrimage-stop{border:1px solid #d8d2c8;border-radius:10px;background:#fffdf8;padding:12px;transition:border-color .15s,background .15s}
+.pilgrimage-stop.selected{border-color:#18352d;background:#f4efe4}
+.pilgrimage-stop-main{width:100%;border:0;background:transparent;padding:0;display:flex;align-items:flex-start;gap:10px;text-align:left;color:#18352d}
+.pilgrimage-stop-main em{flex:0 0 auto;width:26px;height:26px;border-radius:999px;background:#18352d;color:#f8f2e8;font:700 11px 'DM Mono',monospace;font-style:normal;display:grid;place-items:center;margin-top:1px}
+.pilgrimage-stop-main strong{display:block;font-size:14px;line-height:1.45;color:#18352d}
+.pilgrimage-stop-main p{margin:4px 0 6px;font-size:12px;line-height:1.75;color:#4a5d56}
+.pilgrimage-stop-main small{display:block;font-size:11.5px;color:#75817c}
+.pilgrimage-stop-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-left:36px}
+.pilgrimage-stop-actions a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid #18352d;border-radius:10px;background:#fffdf8;color:#18352d;font-size:12px;font-weight:600;text-decoration:none}
+.pilgrimage-stop-actions button{min-height:40px;padding:6px 12px;border:1px solid #c9c2b4;border-radius:10px;background:#fffdf8;color:#18352d;font-size:12px}
+.pilgrimage-stop-actions button[aria-pressed="true"]{background:#e4eee7;border-color:#18352d;font-weight:600}
+.pilgrimage-belief-box{margin:0 0 14px;padding:12px 14px;border:1px solid #dcd5c7;border-left:3px solid #a14b34;border-radius:10px;background:#faf5eb}
+.pilgrimage-belief-box h3{margin:0 0 8px;font-size:13px;line-height:1.5;font-weight:700;color:#18352d}
+.pilgrimage-belief-box ul{margin:0 0 8px;padding-left:18px;font-size:12px;line-height:1.8;color:#4a5d56}
+.pilgrimage-belief-box li{margin-bottom:4px}
+.pilgrimage-belief-box a{font-size:12px;color:#a14b34;text-decoration:underline;text-underline-offset:4px}
 .inline-stop-list{display:grid;border-top:1px solid #d8d2c8;margin-bottom:8px}
 .inline-stop-list button{border:0;border-bottom:1px solid #d8d2c8;background:transparent;padding:10px 6px;display:flex;align-items:center;gap:10px;text-align:left;color:#18352d;font-size:13px;min-height:44px}
 .inline-stop-list button:hover,.inline-stop-list button.selected{background:#f0eadc}

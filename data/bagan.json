@@ -558,9 +558,10 @@
       "source": "https://www.openstreetmap.org/way/268276067",
       "era_mm": "၁၁ ရာစု",
       "patron_mm": "အနော်ရထာမင်းနှင့် ကျန်စစ်သားမင်း",
-      "history_mm": "အနော်ရထာမင်း စတင်တည်ခဲ့ပြီး ကျန်စစ်သားမင်းလက်ထက်တွင် ပြီးစီးခဲ့သည်။ ရွှေရောင်စေတီလုံးပုံစံက နောက်ခေတ်စေတီများအတွက် စံနမူနာ ဖြစ်လာသည်။",
+      "history_mm": "ပုဂံစွယ်တော်လေးဆူအနက် ပထမစေတီဖြစ်ပြီး သီရိလင်္ကာ ပထမဝိဇယဗာဟုမင်း၏ ဓမ္မလက်ဆောင် စွယ်တော်ပွားကို ဌာပနာထားကာ အနော်ရထာမင်း စတင်တည်၍ ကျန်စစ်သားမင်းလက်ထက်တွင် ပြီးစီးခဲ့သည်။ ရွှေရောင်စေတီလုံးပုံစံက နောက်ခေတ်စေတီများအတွက် စံနမူနာ ဖြစ်လာသည်။",
       "history_sources": [
-        "https://en.wikipedia.org/wiki/Shwezigon_Pagoda"
+        "https://en.wikipedia.org/wiki/Shwezigon_Pagoda",
+        "https://yoyarlay.com/ptnbuhdy/"
       ],
       "photo": {
         "src": "/shwezigon.jpg",
@@ -648,10 +649,11 @@
       "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
       "era_mm": "၁၁ ရာစု",
       "patron_mm": "အနော်ရထာမင်း",
-      "history_mm": "ဧရာဝတီကမ်းတွင် တည်ထားပြီး ဗုဒ္ဓစွယ်တော်ပွားကို ဌာပနာထားသည်ဟု မှတ်တမ်းများက ဖော်ပြသည်။",
+      "history_mm": "ပုဂံစွယ်တော်လေးဆူအနက် ဒုတိယစွယ်တော်ပွား ဌာပနာထားသည့် ပျူ-မြန်မာ ဗိသုကာလက်ရာ ဧရာဝတီမြစ်ကမ်း စေတီတော်ဖြစ်သည်။",
       "history_sources": [
         "https://en.wikipedia.org/wiki/Lawkananda_Pagoda",
-        "https://mdn.gov.mm/index.php/en/temples-and-stupas-bagan-successive-eras"
+        "https://mdn.gov.mm/index.php/en/temples-and-stupas-bagan-successive-eras",
+        "https://yoyarlay.com/ptnbuhdy/"
       ],
       "photo": {
         "src": "/lawkananda.jpg",
@@ -764,9 +766,10 @@
       "lat": 21.1246883677379,
       "lng": 94.94705964713,
       "source": "https://raw.githubusercontent.com/sannlynnhtun-coding/bagan-trip/master/BlazorWasm.MapsV2/wwwroot/data/mapdata.json",
-      "history_mm": "တုရင်တောင်သည် ပုဂံခေတ် သာသနာရေးသမိုင်းနှင့် ဆက်စပ်ပြီး တောင်ပေါ်ရှိ စေတီကို စွယ်တော်စေတီဟုလည်း ခေါ်ကြသည်။",
+      "history_mm": "ပုဂံစွယ်တော်လေးဆူအနက် တတိယစွယ်တော်ပွား ဌာပနာထားပြီး ဆင်ဖြူတော် တုံ့ဝပ်ရာ တောင်ပေါ်တွင် တည်ထားသော စေတီတော်ဖြစ်သည်။",
       "history_sources": [
-        "https://www.moi.gov.mm/moi%3Aeng/article/316"
+        "https://www.moi.gov.mm/moi%3Aeng/article/316",
+        "https://yoyarlay.com/ptnbuhdy/"
       ],
       "history_review": false,
       "photo": {
@@ -1557,6 +1560,36 @@
       "history_sources": [
         "https://www.google.com/maps/place/%E1%80%94%E1%80%90%E1%80%BA%E1%80%9E%E1%80%99%E1%80%AE%E1%80%B8%E1%80%80%E1%80%99%E1%80%BA%E1%80%B8%E1%80%95%E1%80%AB%E1%80%B8/@21.2082489,94.9290137,17z"
       ]
+    },
+    {
+      "id": "tant_kyi_taung",
+      "name_en": "Tant Kyi Taung Pagoda",
+      "name_mm": "တန့်ကြည့်တောင်စေတီ",
+      "zone": "old_bagan",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Hilltop tooth-relic pagoda on the western bank of the Ayeyarwady River opposite Bagan, one of Bagan's Four Tooth Relic Pagodas.",
+      "best_time": "Morning",
+      "entry_fee_note": "Located across the Ayeyarwady River; arrange boat crossing or bridge transport and hilltop access in advance.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.155358,
+      "lng": 94.787859,
+      "source": "https://en.wikipedia.org/wiki/Tantkyitaung_Pagoda",
+      "era_mm": "၁၁ ရာစု",
+      "patron_mm": "အနော်ရထာမင်း",
+      "history_mm": "ပုဂံစွယ်တော်လေးဆူအနက် တစ်ဆူဖြစ်ပြီး ဧရာဝတီမြစ်အနောက်ဘက်ကမ်း တန့်ကြည့်တောင်ပေါ်တွင် စွယ်တော်ပွား ဌာပနာ၍ တည်ထားသော တောင်ပေါ်စေတီတော်ဖြစ်သည်။ မြစ်ကူးစက်လှေ သို့မဟုတ် ပခုက္ကူတံတားလမ်းမှတစ်ဆင့် သွားရောက်ဖူးမြော်နိုင်သည်။",
+      "history_sources": [
+        "https://en.wikipedia.org/wiki/Tantkyitaung_Pagoda",
+        "https://yoyarlay.com/ptnbuhdy/"
+      ],
+      "photo": {
+        "src": "/tant_kyi_taung.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Tant_Kyi_Taung_temple_(05).jpg",
+        "author": "Tore Sætre / Wikimedia",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     }
   ],
   "hotels": [
@@ -1598,63 +1631,30 @@
   ],
   "ebike_routes": [
     {
-      "id": "heritage_morning",
-      "title": "Heritage morning loop",
-      "period": "morning",
+      "id": "four_tooth_relics",
+      "title": "စွယ်တော်လေးဆူ ဘုရားဖူးခရီးစဉ်",
+      "period": "pilgrimage",
       "from_hotel_id": "bagan_sense",
-      "est_duration_min": 245,
-      "est_distance_km": 13.6,
+      "est_duration_min": 0,
+      "est_distance_km": 38.4,
       "battery_safe": false,
-      "terrain_note": "Mostly paved connectors; expect dust and short sandy shoulders.",
+      "terrain_note": "Bagan Sense Hotel မှ စတင်၍ စွယ်တော်လေးဆူ ဖူးမြော်ရန် ခရီးစဉ်။ တန့်ကြည့်တောင်စေတီသည် ဧရာဝတီမြစ်တစ်ဖက်ကမ်းတွင် ရှိသဖြင့် မြစ်ကူးစက်လှေ/ကားလမ်းနှင့် တောင်တက်ချိန်ကို ကြိုတင်စီစဉ်ပါ။",
       "stops": [
         {
           "place_id": "shwezigon",
-          "note": "Start early before heat."
+          "note": "သီရိလင်္ကာ ပထမဝိဇယဗာဟုမင်း၏ ဓမ္မလက်ဆောင် စွယ်တော်ပွားကို ဌာပနာထားပြီး ကျန်စစ်သားမင်းလက်ထက်တွင် ပြီးစီးခဲ့သော စေတီတော်။"
         },
         {
-          "place_id": "htilominlo",
-          "note": "North-plain brickwork."
+          "place_id": "lawkananda",
+          "note": "ဒုတိယစွယ်တော်ပွား ဌာပနာထားသည့် ပျူ-မြန်မာ ဗိသုကာလက်ရာ စေတီတော်။ အနီးရှိ မြစ်ဆိပ်မှ စက်လှေဖြင့် တန့်ကြည့်တောင်ဘက်သို့ ကူးနိုင်သည်။"
         },
         {
-          "place_id": "ananda",
-          "note": "Shoes off in sacred areas."
+          "place_id": "tant_kyi_taung",
+          "note": "စွယ်တော်ပွား ဌာပနာထားသော ဧရာဝတီမြစ်တစ်ဖက်ကမ်း တောင်ပေါ်စေတီတော်။"
         },
         {
-          "place_id": "thatbyinnyu",
-          "note": "Exterior and permitted areas only."
-        },
-        {
-          "place_id": "shwesandaw",
-          "note": "Ground-level visit; no climbing."
-        }
-      ],
-      "distance_method": "straight_line_round_trip"
-    },
-    {
-      "id": "sunset_south",
-      "title": "Southern temples & sunset loop",
-      "period": "evening",
-      "from_hotel_id": "bagan_sense",
-      "est_duration_min": 185,
-      "est_distance_km": 18.2,
-      "battery_safe": false,
-      "terrain_note": "Easy-distance loop; return before dark and avoid unlit sandy tracks.",
-      "stops": [
-        {
-          "place_id": "dhammayangyi",
-          "note": "Wide temple, late-day light."
-        },
-        {
-          "place_id": "sulamani",
-          "note": "Check open entrance."
-        },
-        {
-          "place_id": "dhammayazika",
-          "note": "Allow time for the southward leg."
-        },
-        {
-          "place_id": "bu_hpaya",
-          "note": "Return via riverside around sunset."
+          "place_id": "tu_ywin_taung_pagoda",
+          "note": "တတိယစွယ်တော်ပွား ဌာပနာထားပြီး ဆင်ဖြူတော် တုံ့ဝပ်ရာ တောင်ပေါ်တွင် တည်ထားသော စေတီတော်။"
         }
       ],
       "distance_method": "straight_line_round_trip"
