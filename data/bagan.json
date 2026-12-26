@@ -1590,6 +1590,36 @@
         "license": "CC BY-SA 4.0",
         "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
       }
+    },
+    {
+      "id": "tha_beik_hmauk",
+      "name_en": "Tha Beik Hmauk Gu Hpaya",
+      "name_mm": "သပိတ်မှောက်ဘုရား",
+      "zone": "minnanthu",
+      "category": "temple",
+      "climb_allowed": false,
+      "history_short": "Late 12th-century multi-story brick cave temple near Sulamani, known for its quiet setting, murals, and photogenic views.",
+      "best_time": "Late afternoon",
+      "entry_fee_note": "Confirm local access on arrival; respect no-climbing signs.",
+      "last_verified": null,
+      "verified": false,
+      "lat": 21.1657129,
+      "lng": 94.8835904,
+      "source": "https://www.google.com/maps/place/Tha+Beik+Hmauk+Gu+Hpaya/@21.1657129,94.8835904,17z",
+      "era_mm": "၁၂ ရာစုနှောင်းပိုင်း",
+      "patron_mm": "နရပတိစည်သူမင်းလက်ထက်",
+      "history_mm": "စူဠာမဏိစေတီ၏ အရှေ့ဘက်အနီးတွင် တည်ရှိသော ၁၂ ရာစုနှောင်းပိုင်း ဂူဘုရားဖြစ်ပြီး ပံ့သကူမဟာထေရ်ဘုရားဟုလည်း ခေါ်ကြသည်။ တိတ်ဆိတ်လှပသော ပတ်ဝန်းကျင်နှင့် ရှေးဟောင်းအုတ်လက်ရာများကြောင့် ဓာတ်ပုံရိုက်ရန် ထင်ရှားလှပသော နေရာတစ်ခု ဖြစ်သည်။",
+      "history_sources": [
+        "https://commons.wikimedia.org/wiki/File:20160801_Bagan_Myanmar_6734.jpg",
+        "https://www.google.com/maps/place/Tha+Beik+Hmauk+Gu+Hpaya/@21.1657129,94.8835904,17z"
+      ],
+      "photo": {
+        "src": "/tha_beik_hmauk.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:20160801_Bagan_Myanmar_6734.jpg",
+        "author": "Jakub Hałun",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     }
   ],
   "hotels": [
